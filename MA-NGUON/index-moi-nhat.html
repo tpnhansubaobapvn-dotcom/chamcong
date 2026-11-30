@@ -201,7 +201,7 @@ button:disabled{opacity:.6}
 
 <script>
 var TK = null, D = null, TAB = 'cong', BUSY = false, QC = null;
-var PB_GD = 104, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
+var PB_GD = 105, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -3457,13 +3457,14 @@ function chu3(t){
   if (d.length > 3) { d = d.slice(0, 3); d[2] = d[2].slice(0, 18) + '…'; }
   return d;
 }
-function soDoDT(cds, ds){
+function soDoDT(cds, ds, them){
   var s = '<div class="lt-dt">';
   cds.forEach(function(c, i){
     var bai = ds.filter(function(x){ return x.chuDe === c; }), hoc = bai.filter(function(x){ return x.daHoc; }).length, xong = bai.length && hoc === bai.length, on = DTCD === i;
     var mau = !bai.length ? 'var(--muted)' : xong ? '#2e7d32' : '#D7262E';
     s += '<button type="button" class="lt-o' + (on ? ' on' : '') + '" onclick="DTCD=' + (on ? -1 : i) + ';render()"><i style="background:' + mau + '">' + (xong ? '✓' : (i + 1)) + '</i>' +
       '<span class="lt-t"><b>' + esc(c) + '</b><small style="color:' + mau + '">' + (bai.length ? hoc + '/' + bai.length + ' bài đã học' : 'chưa có bài') + '</small></span><span class="lt-m">' + (on ? '▾' : '▸') + '</span></button>';
+    if (on) s += '<div id="dtBaiMo" style="padding:2px 4px 14px">' + baiCD_(cds, ds, them) + '</div>';
   });
   return s + '</div>';
 }
@@ -3506,14 +3507,19 @@ function vDaoTao(){
   var mau = !cds.length;
   if (mau) cds = ['Văn hóa doanh nghiệp', 'Giới thiệu phòng ban', 'Quy trình làm việc', 'Sản phẩm, kỹ thuật', 'Phần mềm, công cụ', 'Kỹ năng'];
   window.__DTCDS = cds;
-  s += '<div class="box" style="padding:8px">' + soDoDT(cds, ds) + '</div>';
+  s += '<div class="box" style="padding:8px">' + soDoDT(cds, ds, them) + '</div>';
   if (mau) s += '<p class="note center">Sơ đồ khung: mục này chưa có bài học nào. ' + (them ? 'Bấm vào một ô để tạo bài cho chủ đề đó, hoặc dùng "+ Thêm bài đào tạo" để đặt chủ đề mới.' : 'Trưởng phòng, HCNS sẽ cập nhật bài học sớm.') + '</p>';
+  if (!(DTCD >= 0 && cds[DTCD]) && !mau) s += '<p class="muted center">Bấm vào một mục ở trên để mở bài học.</p>';
+  return s + dsDeXuatDT();
+}
+function baiCD_(cds, ds, them){
+  var s = '';
   if (DTCD >= 0 && cds[DTCD]) {
     var bs = ds.filter(function(x){ return x.chuDe === cds[DTCD]; });
     s += '<div class="row" style="margin-top:16px"><h2 style="margin:0">' + esc(cds[DTCD]) + '</h2>' + (them ? '<button class="small main" style="width:auto" onclick="moThemDT(' + DTCD + ')">+ Thêm bài, hình ảnh, video</button>' : '') + '</div>' + (/Nội quy|Quy chế lương/.test(cds[DTCD]) ? '<div class="box"><b>' + esc(cds[DTCD]) + '</b> áp dụng cho toàn công ty. Đọc đầy đủ từng điều, hỏi nhanh về nội quy ở mục Vai trò, nội quy, vi phạm. <button class="small main" onclick="go(\'quyche\')">Mở nội quy, quy chế</button></div>' : '') +
       (bs.length ? bs.map(theBaiDT).join('') : '<div class="box muted">Chủ đề này chưa có bài học.' + (them ? ' <button class="small main" onclick="moThemDT(' + DTCD + ')">+ Tạo bài cho chủ đề này</button>' : '') + '</div>');
-  } else if (!mau) s += '<p class="muted center">Bấm vào một mục ở trên để mở bài học.</p>';
-  return s + dsDeXuatDT();
+  }
+  return s;
 }
 function khungThemDT(cds){
   var goiY = cds.concat(CD_GOIY.filter(function(c){ return cds.indexOf(c) < 0; }));
