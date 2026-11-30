@@ -53,7 +53,7 @@ const WEB_SHIM = "var API_URL='%URL%';" +
 const API_FN = {
   nopUngVien: nopUngVien, dsUngVien: dsUngVien, capNhatUngVien: capNhatUngVien, xemCVUngVien: xemCVUngVien,
   guiMaOTP: guiMaOTP, xacNhanOTP: xacNhanOTP, dangNhapMK: dangNhapMK, datMatKhau: datMatKhau, dangXuat: dangXuat, datPIN: datPIN, taiDuLieu: taiDuLieu,
-  chamCong: chamCong, chamCongAnh: chamCongAnh, guiDon: guiDon, nopGiayToDon: nopGiayToDon, duyetDon: duyetDon, taiQuyChe: taiQuyChe,
+  chamCong: chamCong, chamCongAnh: chamCongAnh, ghiIPMang: ghiIPMang, guiDon: guiDon, nopGiayToDon: nopGiayToDon, duyetDon: duyetDon, taiQuyChe: taiQuyChe,
   hoiNoiQuy: hoiNoiQuy, baoCaoHomNay: baoCaoHomNay, xemAnh: xemAnh, datAnhDaiDien: datAnhDaiDien, taiMoTa: taiMoTa, xemTep: xemTep, lapViPham: lapViPham, dsViPham: dsViPham,
   giaoViec: giaoViec, dsGiaoViec: dsGiaoViec, lichSuSoLieu: lichSuSoLieu, dsBangLuong: dsBangLuong,
   dsNhanVienTatCa: dsNhanVienTatCa, lichSu: lichSu, deNghiCapNhat: deNghiCapNhat, duyetBangLuong: duyetBangLuong, tomTatBangLuong: tomTatBangLuong, thongBao: thongBao, soLaoDong: soLaoDong, luuSoLaoDong: luuSoLaoDong, khaiSoLaoDong: khaiSoLaoDong, dsThongBaoCT: dsThongBaoCT, dangThongBaoCT: dangThongBaoCT, docThongBaoCT: docThongBaoCT, anThongBaoCT: anThongBaoCT, xemTepTBCT: xemTepTBCT, trinhDuyetLuong: trinhDuyetLuong, khoaBangLuong: khoaBangLuong, tongHopTaiSan: tongHopTaiSan, xacNhanTaiSan: xacNhanTaiSan, xemBangLuong: xemBangLuong, dsLichViec: dsLichViec, luuLichViec: luuLichViec, xongLichViec: xongLichViec, dsVanBan: dsVanBan, taoVanBan: taoVanBan, kyVanBan: kyVanBan, xemVanBan: xemVanBan, napMoTa: napMoTa, luuMoTaNV: luuMoTaNV, quanTriCongTy: quanTriCongTy, datNgaySinh: datNgaySinh, luuVinhDanh: luuVinhDanh, napHopDong: napHopDong, luuBanGiao: luuBanGiao, hoSoNhanVien: hoSoNhanVien, capNhatHoSoNV: capNhatHoSoNV, napHoSo: napHoSo, themNhanVien: themNhanVien, luuTaiSan: luuTaiSan, lichSuTaiSan: lichSuTaiSan, taiBaoCaoKD: taiBaoCaoKD, luuDonKD: luuDonKD, xoaDonKD: xoaDonKD, nopBaoCaoKD: nopBaoCaoKD, dsBaoCaoKD: dsBaoCaoKD, duyetBaoCaoKD: duyetBaoCaoKD, ghiViPhamKD: ghiViPhamKD, goViPhamKD: goViPhamKD, datNhomKD: datNhomKD, xemTepKD: xemTepKD, taiDaoTao: taiDaoTao, luuDaoTao: luuDaoTao, anDaoTao: anDaoTao, hocXongDT: hocXongDT, xemTepDT: xemTepDT, nopBaiDT: nopBaiDT, chamBaiDT: chamBaiDT, guiDeXuatDT: guiDeXuatDT, phanHoiDeXuatDT: phanHoiDeXuatDT, themTepDT: themTepDT, binhLuanDT: binhLuanDT, suaDaoTao: suaDaoTao, goTepDT: goTepDT, giaoViecDX: giaoViecDX, capNhatViecDX: capNhatViecDX, themTepVX: themTepVX, xemTepVX: xemTepVX, lapDonHangLoi: lapDonHangLoi, dsDonHangLoi: dsDonHangLoi, capNhatDonHangLoi: capNhatDonHangLoi,
@@ -706,7 +706,7 @@ function taiDuLieu_(token) {
   let anh = '';
   if (nv.AnhDaiDien) { try { anh = 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(String(nv.AnhDaiDien)).getBlob().getBytes()); } catch (e) {} }
   return {
-    thongBaoCT: tbCuaToi_(nv), soLD: sldCuaToi_(nv), suCo: suCoCuaToi_(nv), saiLam: saiLamChuaDoc_(nv), congTy: t.TenCongTy || '', anh: anh, tangCa: tcInfo, coCau: hienBac_(nv, t) ? coCauLuong_(nv, t, today) : null, coCauAn: !hienBac_(nv, t), hoSo: anBac_(hoSo_(nv, t, today), nv, t), taiSan: taiSanCua_(nv.MaNV, true), tsCB: canhBaoTS_(nv.MaNV), vbCho: vbChoKy_(nv.MaNV), lvGiao: giaoLV_(nv), lvCB: ((['GD', 'HCNS'].indexOf(String(nv.VaiTro).trim()) >= 0) || giaoLV_(nv)) ? canhBaoLV_() : null, gpsMax: Number(t.DoChinhXacToiDa || 100), banKinhCC: Number(t.BanKinhChamCong || 30), bangTin: bangTin_(today), hopDong: hopDongCua_(nv.MaNV, today), choDuyetLuong: choDuyetLuong_(nv), viecDX: viecDX_(nv), moTa: moTaNV_(nv), kd: !!nhomKD_(nv), choDuyetKD: kdChoToi_(nv), banGiao: bgCua_(nv.MaNV), serverNow: Date.now(), lichSuCC: lichSuCC_(cc),
+    thongBaoCT: tbCuaToi_(nv), soLD: sldCuaToi_(nv), suCo: suCoCuaToi_(nv), saiLam: saiLamChuaDoc_(nv), congTy: t.TenCongTy || '', anh: anh, tangCa: tcInfo, coCau: hienBac_(nv, t) ? coCauLuong_(nv, t, today) : null, coCauAn: !hienBac_(nv, t), hoSo: anBac_(hoSo_(nv, t, today), nv, t), taiSan: taiSanCua_(nv.MaNV, true), tsCB: canhBaoTS_(nv.MaNV), vbCho: vbChoKy_(nv.MaNV), lvGiao: giaoLV_(nv), lvCB: ((['GD', 'HCNS'].indexOf(String(nv.VaiTro).trim()) >= 0) || giaoLV_(nv)) ? canhBaoLV_() : null, gpsMax: Number(t.DoChinhXacToiDa || 100), ipVP: String(t.IPVanPhong || '').split(/[\s,;]+/).filter(String), ipVPDiem: String(t.IPVanPhongDiem || '').trim(), banKinhCC: Number(t.BanKinhChamCong || 30), bangTin: bangTin_(today), hopDong: hopDongCua_(nv.MaNV, today), choDuyetLuong: choDuyetLuong_(nv), viecDX: viecDX_(nv), moTa: moTaNV_(nv), kd: !!nhomKD_(nv), choDuyetKD: kdChoToi_(nv), banGiao: bgCua_(nv.MaNV), serverNow: Date.now(), lichSuCC: lichSuCC_(cc),
     diemCC: rows_(SH.DIEM).map(function (p) { return { ten: String(p.TenDiem), lat: Number(p.ViDo), lng: Number(p.KinhDo), r: Number(p.BanKinh_m || 50) }; }), chuyenCan: chuyenCan_(nv, cc, month, today),
     nv: { ma: nv.MaNV, ten: nv.HoTen, gmail: nv.Gmail, phong: nv.PhongBan, chucVu: nv.ChucVu, vaiTro: vt, coPin: !!(nv.PinHash || String(nv.MatKhauHash || '')), coMK: !!String(nv.MatKhauHash || '') },
     homNay: { ngay: ymdToVN_(today), vao: vao ? fmtT_(vao.ThoiGian) : '', ra: ra ? fmtT_(ra.ThoiGian) : '', diem: vao ? vao.Diem : '', tre: vao ? Number(vao.DiTre_phut || 0) : 0 },
@@ -2839,8 +2839,27 @@ function folderAnh_(d) {
   return getOrCreate_(getOrCreate_(root, Utilities.formatDate(d, TZ, 'yyyy-MM')), Utilities.formatDate(d, TZ, 'dd'));
 }
 
-function chamCongAnh(token, anh, lat, lng, acc) {
+function ipVanPhong_(ip) {
+  try {
+    ip = String(ip || '').trim(); if (!ip) return null;
+    const t = ts_(), ds = String(t.IPVanPhong || '').split(/[\s,;]+/).filter(String);
+    if (ds.indexOf(ip) < 0) return null;
+    const ten = String(t.IPVanPhongDiem || '').trim();
+    return rows_(SH.DIEM).find(function (p) { return String(p.TenDiem).trim() === ten; }) || null;
+  } catch (e) { return null; }
+}
+function ghiIPMang(token, ip, acc) {
   const nv = auth_(token);
+  ip = String(ip || '').trim();
+  if (!/^[0-9a-fA-F:.]{7,45}$/.test(ip)) return { ok: false };
+  log_(nv.Gmail, 'Địa chỉ mạng khi chấm công', ip + ' · sai số định vị ' + Math.round(Number(acc) || 0) + ' m');
+  return { ok: true };
+}
+// 30/11/2026 (anh Phát): máy đang dùng đúng mạng IP tĩnh của văn phòng (ThamSo IPVanPhong) thì được chấm công tại điểm IPVanPhongDiem, không cần định vị.
+function chamCongAnh(token, anh, lat, lng, acc, ip) {
+  const nv = auth_(token);
+  const ipVP = ipVanPhong_(ip);
+  if (ipVP) { lat = Number(ipVP.ViDo); lng = Number(ipVP.KinhDo); acc = 0; log_(nv.Gmail, 'Chấm công theo mạng văn phòng', String(ipVP.TenDiem) + ' · ' + String(ip)); }
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(anh || ''));
   if (!m) return { ok: false, msg: 'Chưa chụp được ảnh. Cho phép camera rồi thử lại.' };
   if (m[1].length > 400000) return { ok: false, msg: 'Ảnh quá lớn, chụp lại.' };

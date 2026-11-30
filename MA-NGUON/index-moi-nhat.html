@@ -201,7 +201,7 @@ button:disabled{opacity:.6}
 
 <script>
 var TK = null, D = null, TAB = 'cong', BUSY = false, QC = null;
-var PB_GD = 105, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
+var PB_GD = 106, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -1481,7 +1481,24 @@ function baoKTC(msg){
     '<div class="grid2"><button onclick="closeLayer()">Đóng</button><button class="main" onclick="punch()">Thử lại</button></div></div></div>';
 }
 function punch(){ xinViTri(function(){ var l = kiemPhamVi(); if (l) { baoKTC(l); return; } moCamera(); }); }
+var MYIP = '';
+function layIP(cb){
+  var xong = false, ket = function(ip){ if (xong) return; xong = true; if (ip) MYIP = ip; cb(ip || ''); };
+  setTimeout(function(){ ket(''); }, 3500);
+  try { fetch('https://api.ipify.org?format=json').then(function(r){ return r.json(); }).then(function(j){ ket(String((j && j.ip) || '')); }).catch(function(){ ket(''); }); } catch (e) { ket(''); }
+}
+function ghiIP(acc){ if (!MYIP || !TK) return; try { google.script.run.withFailureHandler(function(){}).ghiIPMang(TK, MYIP, acc); } catch (e) {} }
 function xinViTri(cb){
+  $('layer').innerHTML = '<div class="veil"><div class="sheet center"><h2 style="margin-top:0">Đang kiểm tra mạng văn phòng…</h2><p class="muted">Máy dùng đúng mạng văn phòng thì không cần định vị.</p></div></div>';
+  layIP(function(ip){
+    if (ip && D && (D.ipVP || []).indexOf(ip) >= 0) {
+      var p = (D.diemCC || []).filter(function(x){ return x.ten === D.ipVPDiem; })[0];
+      if (p) { VITRI = {lat: p.lat, lng: p.lng, acc: 0, ip: ip}; cb(); return; }
+    }
+    xinViTriGPS(cb);
+  });
+}
+function xinViTriGPS(cb){
   var max = (D && D.gpsMax) || 100, tot = null, xong = false, wid = null, t0 = Date.now();
   var ve = function(noi){ $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '</div></div>'; };
   var dung = function(){ xong = true; if (wid !== null) navigator.geolocation.clearWatch(wid); clearInterval(dem); };
@@ -1502,7 +1519,7 @@ function xinViTri(cb){
     if (tot && (tot.acc <= 15 || (giay >= 12 && tot.acc <= max))) { xongTot(); return; }
     if (giay >= 25) {
       if (tot && tot.acc <= max) xongTot();
-      else chan('Vị trí chưa đủ chính xác', (tot ? 'Sai số hiện tại khoảng <b>' + Math.round(tot.acc) + ' m</b>, công ty yêu cầu tối đa <b>' + max + ' m</b>. ' : 'Chưa nhận được tín hiệu định vị. ') + huongDan);
+      else chan('Vị trí chưa đủ chính xác', (tot ? 'Sai số hiện tại khoảng <b>' + Math.round(tot.acc) + ' m</b>, công ty yêu cầu tối đa <b>' + max + ' m</b>. ' : 'Chưa nhận được tín hiệu định vị. ') + huongDan + (MYIP ? '<br><span class="muted" style="font-size:12px">Địa chỉ mạng của máy này: ' + esc(MYIP) + '</span>' : '')), ghiIP(tot ? tot.acc : 0);
     }
   }, 500);
   wid = navigator.geolocation.watchPosition(function(p){
@@ -1575,7 +1592,7 @@ function tuFile(inp){
 }
 function guiAnh(d){
   $('cb').disabled = true; $('cb').textContent = 'Đang ghi công…';
-  call('chamCongAnh', [TK, d, VITRI && VITRI.lat, VITRI && VITRI.lng, VITRI && VITRI.acc], function(r){
+  call('chamCongAnh', [TK, d, VITRI && VITRI.lat, VITRI && VITRI.lng, VITRI && VITRI.acc, (VITRI && VITRI.ip) || MYIP], function(r){
     tatCam();
     if (!r.ok) { if (r.ngoai) baoKTC(String(r.msg).replace(/^Chấm công KHÔNG thành công\. /, '')); else toast(r.msg, true); return; }
     toast((r.loai === 'VAO' ? 'Chấm công vào THÀNH CÔNG lúc ' : 'Chấm công ra THÀNH CÔNG lúc ') + r.gio + (r.tre ? '. Trễ ' + r.tre + ' phút.' : '') + (r.veSom ? '. Về sớm ' + r.veSom + ' phút.' : ''));
