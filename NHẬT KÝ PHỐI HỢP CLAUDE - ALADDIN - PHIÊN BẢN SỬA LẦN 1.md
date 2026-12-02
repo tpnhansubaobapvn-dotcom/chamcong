@@ -36,3 +36,7 @@ Hai trợ lý cùng làm cho anh Phát: Claude (app chấm công trên Apps Scri
 - Thêm hàm `laKeToan_`: vai trò KT, hoặc thuộc Phòng Kế toán, hoặc chức vụ có chữ "kế toán" (trừ "kế toán kho"); người đã nghỉ việc không tính. `nguoiDuyetKD_` dùng hàm này ở bước "Chờ kế toán"; khi không còn ai làm kế toán thì Giám đốc làm thay.
 - Kế toán cấp nhân viên có mục "Duyệt doanh số kinh doanh", chỉ thấy phần Chốt tháng kinh doanh, không thấy hoa hồng, thưởng, lương cứng của kinh doanh; xem được chứng từ đơn hàng.
 - Aladdin khi sao chép sang web: giữ đúng quy tắc này.
+
+## 02/12/2026 20:10 – Giao diện 108 (code vẫn 85)
+- Anh Phát yêu cầu: danh sách CV của phòng, xem CV, đọc sơ vấn đều mở toàn màn hình; bấm Quay lại là về đúng trang trước, không thoát ra ngoài.
+- `moCVPhong` mở trang toàn màn hình `trangCVP`; `xemCVUV` mở trang `trangCV` chồng lên trên (ảnh rộng tối đa 1100 px, nút phóng to, thu nhỏ, tải về; PDF vẽ từng trang bằng pdf.js, lỗi thì hiện nút mở tab mới); đổi trạng thái ứng viên thì danh sách tự cập nhật, không đóng.

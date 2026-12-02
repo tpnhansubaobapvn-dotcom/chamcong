@@ -201,7 +201,7 @@ button:disabled{opacity:.6}
 
 <script>
 var TK = null, D = null, TAB = 'cong', BUSY = false, QC = null;
-var PB_GD = 107, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
+var PB_GD = 108, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -2669,8 +2669,9 @@ function taiTepVX(dsVX, files, e, xong){
   };
   tiep();
 }
-var UV = undefined;
-function taiUV(){ UV = null; google.script.run.withSuccessHandler(function(r){ UV = (r && r.ds) || []; if (TAB === 'homnay' || TAB === 'cong' || TAB === 'quantri') render(); }).withFailureHandler(function(){ UV = []; }).dsUngVien(TK); }
+var UV = undefined, UVCU = [], CVP = '';
+function dsUV(){ return UV || UVCU || []; }
+function taiUV(){ UV = null; google.script.run.withSuccessHandler(function(r){ UV = (r && r.ds) || []; UVCU = UV; veCVPhong(); if (TAB === 'homnay' || TAB === 'cong' || TAB === 'quantri') render(); }).withFailureHandler(function(){ UV = []; }).dsUngVien(TK); }
 function uvPhong(x){
   var v = String(x.viTri || '');
   if (x.khoi === 'kd') return /xích/i.test(v) ? 'kdx' : 'kd';
@@ -2694,10 +2695,21 @@ function theUV(x, k){
     (x.ghiChu ? '<div class="muted" style="font-size:12.5px;white-space:pre-line">' + esc(x.ghiChu) + '</div>' : '') +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="small" onclick="location.href=\'tel:' + esc(x.sdt) + '\'">Gọi ' + esc(x.sdt) + '</button><button class="small" onclick="window.open(\'https://zalo.me/' + esc(x.sdt) + '\')">Zalo</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Ghi chú\')">Ghi lại trao đổi</button>' + (x.ghiChu ? '<div class="muted" style="flex-basis:100%;font-size:12px;white-space:pre-line;border-left:3px solid #2e7d32;padding-left:8px">' + esc(x.ghiChu) + '</div>' : '') + '<button class="small" onclick="xemCVUV(\'' + x.ma + '\')">Xem CV</button><button class="small" style="border-color:#2e7d32;color:#2e7d32" onclick="ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E" onclick="ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button></div></div>';
 }
-function moCVPhong(id){
-  var o = (UV || []).filter(function(x){ return uvPhong(x) === id; });
-  $('layer').innerHTML = '<div class="veil" onclick="if(event.target===this)closeLayer()"><div class="sheet" style="max-height:88vh;overflow:auto"><div class="row"><b style="font-size:17px">Hồ sơ ứng viên · ' + o.length + ' CV</b><button class="small" onclick="closeLayer()">Đóng</button></div>' + o.map(theUV).join('') + '</div></div>';
+function veCVPhong(){
+  var w = $('trangCVP'); if (!w || !CVP) return;
+  var o = dsUV().filter(function(x){ return uvPhong(x) === CVP; }), c = w.querySelector('.tsv-cot'), than = w.querySelector('.tsv-than'), y = than ? than.scrollTop : 0;
+  c.innerHTML = '<h2 style="margin:0 0 6px">Hồ sơ ứng viên · ' + o.length + ' CV</h2><p class="muted" style="margin:0 0 8px;font-size:13px">Bấm Xem CV hoặc Đọc sơ vấn để mở toàn màn hình; bấm Quay lại là về đúng danh sách này.</p>' +
+    (o.length ? o.map(theUV).join('') : '<p class="muted">Không còn hồ sơ nào.</p>') + '<div style="margin:22px 0 8px"><button onclick="dongCVP()" style="width:100%">← Quay lại</button></div>';
+  if (than) than.scrollTop = y;
 }
+function moCVPhong(id){
+  dongCVP(); CVP = id;
+  var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangCVP';
+  w.innerHTML = '<div class="tsv-dau"><button class="small" onclick="dongCVP()">← Quay lại</button><b>Hồ sơ ứng viên</b></div><div class="tsv-than"><div class="tsv-cot"></div></div>';
+  document.body.appendChild(w); veCVPhong();
+}
+function dongCVP(){ var w = $('trangCVP'); if (w) w.remove(); CVP = ''; }
+
 function hopUV(){
   if (!laQL()) return '';
   if (UV === undefined) { taiUV(); return ''; }
@@ -2721,7 +2733,7 @@ function hopUV(){
   return s + '</div>';
 }
 function xemSV(ma){
-  var x = (UV || []).filter(function(u){ return u.ma === ma; })[0]; if (!x) return;
+  var x = dsUV().filter(function(u){ return u.ma === ma; })[0]; if (!x) return;
   dongSV();
   var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangSV';
   var mau = {'Đạt sơ vấn': '#2e7d32', 'Cần xem': '#b7791f', 'Chưa đạt': '#8a969c'}[x.nhanSV] || '#8a969c';
@@ -2746,19 +2758,61 @@ function ttUV(ma, tt){
   var gc = prompt(laGC ? 'Ghi lại nội dung đã trao đổi với ứng viên (Zalo, điện thoại, phỏng vấn):' : tt + ' · ghi chú (không bắt buộc):', '');
   if (gc === null) return;
   if (laGC && !gc.trim()) { toast('Chưa có nội dung để lưu'); return; }
-  call('capNhatUngVien', [TK, ma, tt, gc], function(){ toast(laGC ? 'Đã lưu vào hồ sơ ứng viên' : 'Đã lưu: ' + tt); UV = undefined; render(); });
+  call('capNhatUngVien', [TK, ma, tt, gc], function(){ toast(laGC ? 'Đã lưu vào hồ sơ ứng viên' : 'Đã lưu: ' + tt);
+    var x = dsUV().filter(function(u){ return u.ma === ma; })[0]; if (x && !laGC) x.trangThai = tt;
+    UVCU = dsUV(); veCVPhong(); if ($('trangCVP') || $('trangSV')) taiUV(); else { UV = undefined; render(); } });
+}
+function dongCV(){ var w = $('trangCV'); if (w) { try { if (w._u) URL.revokeObjectURL(w._u); } catch (e) {} w.remove(); } }
+function zoomCV(d){
+  var k = $('cvKhung'); if (!k) return;
+  var z = Math.min(4, Math.max(0.5, (Number(k.getAttribute('data-z')) || 1) + d)); if (!d) z = 1;
+  k.setAttribute('data-z', z); var t = $('cvTrong'); if (t) { t.style.width = Math.round(z * 100) + '%'; t.style.maxWidth = Math.round(1100 * z) + 'px'; } var n = $('cvZ'); if (n) n.textContent = Math.round(z * 100) + '%';
+}
+function napPDFJS(xong, loi){
+  if (window.pdfjsLib) return xong();
+  var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+  s.onload = function(){ try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; xong(); } catch (e) { loi(e); } };
+  s.onerror = function(){ loi(new Error('Không tải được bộ đọc PDF')); }; document.head.appendChild(s);
+}
+function vePDFCV(arr, k, duPhong){
+  var hong = false, xong = false, het = setTimeout(function(){ if (!xong) { hong = true; duPhong(); } }, 15000);
+  napPDFJS(function(){
+    pdfjsLib.getDocument({data: arr}).promise.then(function(pdf){
+      var i = 1;
+      (function trang(){
+        if (hong || !$('trangCV')) return;
+        if (i > pdf.numPages) { xong = true; clearTimeout(het); return; }
+        pdf.getPage(i).then(function(p){
+          var v = p.getViewport({scale: 2}), c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
+          c.style.cssText = 'width:100%;height:auto;display:block;margin:0 0 10px;border-radius:6px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)';
+          return p.render({canvasContext: c.getContext('2d'), viewport: v}).promise.then(function(){ if (hong) return; if (i === 1) { k.innerHTML = ''; xong = true; clearTimeout(het); } k.appendChild(c); i++; trang(); });
+        }).catch(function(){ if (!xong) { hong = true; clearTimeout(het); duPhong(); } });
+      })();
+    }).catch(function(){ hong = true; clearTimeout(het); duPhong(); });
+  }, function(){ hong = true; clearTimeout(het); duPhong(); });
 }
 function xemCVUV(ma){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải CV…</p></div></div>';
+  dongCV();
+  var x = dsUV().filter(function(u){ return u.ma === ma; })[0];
+  var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangCV';
+  w.innerHTML = '<div class="tsv-dau" style="flex-wrap:wrap"><button class="small" onclick="dongCV()">← Quay lại</button><b style="flex:1;min-width:120px">CV' + (x ? ' · ' + esc(x.ten) : '') + '</b>' +
+    '<span id="cvNut" style="display:none;gap:6px;align-items:center"><button class="small" onclick="zoomCV(-0.25)" aria-label="Thu nhỏ">−</button><span id="cvZ" class="muted" style="min-width:44px;text-align:center">100%</span><button class="small" onclick="zoomCV(0.25)" aria-label="Phóng to">+</button><a id="cvTai" style="text-decoration:none;border:1.5px solid var(--line,#cfd5d8);border-radius:10px;padding:6px 12px;font-size:13px;color:inherit;background:var(--card)" download>Tải về</a></span></div>' +
+    '<div class="tsv-than" style="overflow:auto;padding-top:12px"><div id="cvKhung" data-z="1" style="width:100%;max-width:none;margin:0 auto"><div style="max-width:1100px;margin:0 auto" id="cvTrong"><p class="muted">Đang tải CV…</p></div></div></div>';
+  document.body.appendChild(w);
   google.script.run.withSuccessHandler(function(r){
+    var w = $('trangCV'); if (!w) return;
     var bin = atob(r.data), arr = new Uint8Array(bin.length);
     for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = r.mime === 'application/pdf' ? '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" download="' + esc(r.ten || 'tep.pdf') + '">Tải và mở CV (PDF)</a></p><p class="muted" style="font-size:13px;margin:6px 0 0">Trên điện thoại: máy tải về, bấm thông báo &quot;Đã tải xuống&quot; để mở. Trên máy tính: <a class="link" href="' + u + '" target="_blank" rel="noopener">mở trong tab mới</a>.</p>'
-      : r.mime.indexOf('image/') === 0 ? '<img src="' + u + '" alt="CV" style="max-width:100%;max-height:75vh;border-radius:8px">'
-      : '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải CV về máy</a></p>';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '<p class="muted">' + esc(r.ten) + '</p><button class="dong" onclick="closeLayer()">Đóng</button></div></div>';
-  }).withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); }).xemCVUngVien(TK, ma);
+    var u = URL.createObjectURL(new Blob([arr], {type: r.mime})); w._u = u;
+    var t = $('cvTrong'), nut = $('cvNut'), tai = $('cvTai');
+    tai.href = u; tai.setAttribute('download', r.ten || 'cv'); nut.style.display = 'flex';
+    var duPhong = function(){
+      t.innerHTML = '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" target="_blank" rel="noopener">Mở CV (PDF) trong tab mới</a></p><p class="muted" style="font-size:13px;margin:6px 0 0">Xem xong đóng tab đó là về lại đúng trang này. Trên điện thoại: bấm <a class="link" href="' + u + '" download="' + esc(r.ten || 'cv.pdf') + '">Tải về</a> rồi mở tệp.</p><p class="muted">' + esc(r.ten) + '</p>';
+    };
+    if (r.mime.indexOf('image/') === 0) t.innerHTML = '<img src="' + u + '" alt="CV" style="width:100%;height:auto;display:block;border-radius:6px;background:#fff"><p class="muted" style="font-size:13px">' + esc(r.ten) + '</p>';
+    else if (r.mime === 'application/pdf') { t.innerHTML = '<p class="muted">Đang mở PDF…</p>'; vePDFCV(arr.slice(0), t, duPhong); }
+    else t.innerHTML = '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải CV về máy</a></p><p class="muted">' + esc(r.ten) + '</p>';
+  }).withFailureHandler(function(e){ dongCV(); toast((e && e.message) || String(e), true); }).xemCVUngVien(TK, ma);
 }
 function xemTepVX(ma, i){
   $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải tệp…</p></div></div>';
