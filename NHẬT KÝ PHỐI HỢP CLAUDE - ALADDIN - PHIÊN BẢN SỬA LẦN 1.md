@@ -30,3 +30,9 @@ Hai trợ lý cùng làm cho anh Phát: Claude (app chấm công trên Apps Scri
 - Sửa: thêm hàm `sdtUV_` chuẩn hóa số khi đọc (9 số thì thêm 0; 84… thì đổi về 0…); khi ghi hồ sơ mới lưu SDT dạng chữ; so trùng hồ sơ theo số đã chuẩn hóa.
 - Thêm: nút "Ghi lại trao đổi" trên thẻ ứng viên (3 chỗ) – ghi nội dung đã nhắn Zalo, gọi điện, phỏng vấn vào cột GhiChu kèm ngày giờ, người ghi, không đổi trạng thái (`capNhatUngVien` nhận thêm tt = 'Ghi chú', tối đa 2000 ký tự); lịch sử GhiChu hiện ngay dưới các nút.
 - Aladdin làm theo trên web: (1) số điện thoại ứng viên phải lưu dạng chữ, giữ số 0 đầu; (2) có ô ghi lại trao đổi và hiện lịch sử trên hồ sơ ứng viên.
+
+## 02/12/2026 09:44 – Code 85, giao diện 107 (bản triển khai Apps Script số 92)
+- Anh Phát yêu cầu: bước "Chờ kế toán" của phiếu doanh số không phụ thuộc một người; kế toán nào cũng duyệt, trả lại được.
+- Thêm hàm `laKeToan_`: vai trò KT, hoặc thuộc Phòng Kế toán, hoặc chức vụ có chữ "kế toán" (trừ "kế toán kho"); người đã nghỉ việc không tính. `nguoiDuyetKD_` dùng hàm này ở bước "Chờ kế toán"; khi không còn ai làm kế toán thì Giám đốc làm thay.
+- Kế toán cấp nhân viên có mục "Duyệt doanh số kinh doanh", chỉ thấy phần Chốt tháng kinh doanh, không thấy hoa hồng, thưởng, lương cứng của kinh doanh; xem được chứng từ đơn hàng.
+- Aladdin khi sao chép sang web: giữ đúng quy tắc này.
