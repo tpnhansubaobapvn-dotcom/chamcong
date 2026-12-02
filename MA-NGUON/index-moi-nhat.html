@@ -201,7 +201,7 @@ button:disabled{opacity:.6}
 
 <script>
 var TK = null, D = null, TAB = 'cong', BUSY = false, QC = null;
-var PB_GD = 106, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
+var PB_GD = 107, EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKzN3Fk3AMthno2tv7C864qoI4_cw6Wf85DNpqWgg8s9N7gU0pH0_FpMVo2Qs-rLM/exec?src=web';
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -430,6 +430,7 @@ var TEN_TAB = {cong:'Công', don:'Đơn', quyche:'Nội quy', luong:'Lương', t
 var TAB_QL = {cong:'Công', don:'Đơn', homnay:'Hôm nay', quyche:'Nội quy', toi:'Tôi'};
 var DHDS = undefined, DHT = '', NVALL = null, LS = {};
 var HN = null, HN_T = null, STREAM = null, MT = undefined, PL = undefined, NVQL = null, VPDS = undefined, SLLS = undefined, GVDS = undefined, SLT = '', VITRI = null, LECH = 0;
+function chiKTKD(){ return !!D && !!D.nv.keToan && !laLuong() && D.nv.vaiTro !== 'TP'; }
 function laLuong(){ return !!D && ['GD','HCNS','KT'].indexOf(D.nv.vaiTro) >= 0; }
 function tien(n){ return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 function laQL(){ return !!D && ['TP','GD','HCNS'].indexOf(D.nv.vaiTro) >= 0; }
@@ -443,7 +444,7 @@ function render(){
   var TT = laQL() ? TAB_QL : TEN_TAB;
   if (TAB === 'homnay' && !laQL()) TAB = 'cong';
   if (TAB === 'bangluong' && !laLuong()) TAB = 'cong';
-  if (TAB === 'solieu' && !(laLuong() || D.nv.vaiTro === 'TP')) TAB = 'cong';
+  if (TAB === 'solieu' && !(laLuong() || D.nv.vaiTro === 'TP' || D.nv.keToan)) TAB = 'cong';
   if (TAB === 'quantri' && !laQT()) TAB = 'cong';
   if (TAB === 'solaodong' && !laLuong()) TAB = 'cong';
   if (TAB === 'mauhd' && !mhdDuoc()) TAB = 'cong';
@@ -999,7 +1000,7 @@ var TEN_CON = {don: 'Đơn từ, nghỉ phép', tangca: 'Đề nghị tăng ca',
 function nhomCua(t){ if (t === 'hoso') return 'quantri'; if (t === 'lichsu') return LS_XEM ? nhomCua(LS_XEM.ve) : 'cong'; for (var k in NHOM_TAB) if (NHOM_TAB[k].indexOf(t) >= 0) return k; return t; }
 function tabDuoc(t){
   if (t === 'bangluong') return laLuong();
-  if (t === 'solieu') return laLuong() || D.nv.vaiTro === 'TP';
+  if (t === 'solieu') return laLuong() || D.nv.vaiTro === 'TP' || !!D.nv.keToan;
   return true;
 }
 function segBar(){
@@ -1019,6 +1020,7 @@ function menuNhom(){
   if (laLuong()) ql.push(['solaodong','Sổ quản lý lao động']);
   if (mhdDuoc()) ql.push(['mauhd','Mẫu hợp đồng, biểu mẫu']);
   if (laLuong() || D.nv.vaiTro === 'TP') ql.push(['solieu', laLuong() ? 'Tiền lương, KPI, thưởng' : 'KPI, giao việc']);
+  else if (D.nv.keToan) ql.push(['solieu', 'Duyệt doanh số kinh doanh']);
   if (ql.length) g.push(['Quản lý', ql]);
   g.push(['Công việc, quy định', [['sailam','Sai lầm thường xảy ra'], ['donhang','Báo sự cố: đơn trả, treo, lỗi, hàng sai'], ['vaitro','Vai trò, nội quy, vi phạm']]]);
   return g;
@@ -1139,6 +1141,7 @@ function lsBL(){
   return '<h2>Lịch sử bảng lương</h2><div id="blLS"><div class="box muted">Đang tải…</div></div>';
 }
 function vSoLieu(){
+  if (chiKTKD()) return vChotKD();
   if (!NVQL) {
     google.script.run.withSuccessHandler(function(r){ NVQL = r || []; if (TAB === 'solieu') render(); })
       .withFailureHandler(function(e){ NVQL = []; toast((e && e.message) || String(e), true); }).dsNhanVienQL(TK);
@@ -3351,18 +3354,18 @@ function vChotKD(){
   var tongDS = KDDS.reduce(function(a, x){ return a + x.dsGhiNhan; }, 0), tongHH = KDDS.reduce(function(a, x){ return a + x.hoaHong; }, 0);
   var tongNo = KDDS.reduce(function(a, x){ return a + (x.conNo || 0); }, 0), tongXau = KDDS.reduce(function(a, x){ return a + (x.noXau || 0); }, 0), tongQH = KDDS.reduce(function(a, x){ return a + (x.noQuaHan || 0); }, 0);
   s += '<div class="luoi4" style="margin-top:10px">' + so('Đã nộp', KDDS.filter(function(x){ return x.trangThai !== 'Chưa nộp' && x.trangThai !== 'Nháp'; }).length + '/' + KDDS.length) +
-    so('Đã duyệt xong', KDDS.filter(function(x){ return x.trangThai === 'Đã duyệt'; }).length) + so('Doanh số ghi nhận', tien(tongDS)) + so('Hoa hồng tạm tính', tien(tongHH)) + '</div>' +
+    so('Đã duyệt xong', KDDS.filter(function(x){ return x.trangThai === 'Đã duyệt'; }).length) + so('Doanh số ghi nhận', tien(tongDS)) + (chiKTKD() ? '' : so('Hoa hồng tạm tính', tien(tongHH))) + '</div>' +
     '<div class="luoi4">' + so('Công nợ còn phải thu', tien(tongNo)) + so('Quá hạn', '<span style="color:var(--bad)">' + tien(tongQH) + '</span>') + so('Nợ xấu', '<span style="color:var(--bad)">' + tien(tongXau) + '</span>') + so('Chờ tôi duyệt', cho.length) + '</div>' + '<div class="luoi4">' + so('Tổng giá trị đơn (chưa VAT)', tien(KDDS.reduce(function(a, x){ return a + (x.tong || 0); }, 0))) + so('Tổng chiết khấu', tien(KDDS.reduce(function(a, x){ return a + (x.ck || 0); }, 0))) + '</div>' + hopTongKD(KDDS) + '<h3 style="margin:16px 0 0">Bảng doanh số, công nợ theo ngành</h3>' + bangNganhKD(KDDS);
   s += KDDS.map(function(x){
     return '<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row"><b>' + esc(x.ten) + '</b>' + ttKD(x.trangThai) + '</div>' +
-      '<div class="muted" style="font-size:13px">' + esc(x.nhom) + ' · ' + x.soDon + ' đơn · ' + (x.ql ? 'doanh số đội ' + tien(x.dsTinh) : 'ghi nhận ' + tien(x.dsGhiNhan)) + ' đ' + (x.ck ? ' · chiết khấu ' + tien(x.ck) + ' đ' : '') + ' · hoa hồng ' + x.tyLe + '% = ' + tien(x.hoaHong) + ' đ · thưởng hiệu quả ' + tien(x.thuongHQ) + ' đ' +
+      '<div class="muted" style="font-size:13px">' + esc(x.nhom) + ' · ' + x.soDon + ' đơn · ' + (x.ql ? 'doanh số đội ' + tien(x.dsTinh) : 'ghi nhận ' + tien(x.dsGhiNhan)) + ' đ' + (x.ck ? ' · chiết khấu ' + tien(x.ck) + ' đ' : '') + (x.an ? '' : ' · hoa hồng ' + x.tyLe + '% = ' + tien(x.hoaHong) + ' đ · thưởng hiệu quả ' + tien(x.thuongHQ) + ' đ') +
       (x.conNo ? ' · còn nợ ' + tien(x.conNo) + ' đ' : '') + (x.noXau ? ' · <b style="color:var(--bad)">NỢ XẤU ' + tien(x.noXau) + ' đ: ghi vi phạm Điều 18 để phong tỏa</b>' : x.noQuaHan ? ' · <span style="color:var(--bad)">quá hạn ' + tien(x.noQuaHan) + ' đ</span>' : '') + (x.soViPham ? ' · <span style="color:var(--bad)">' + x.soViPham + ' vi phạm</span>' : '') + (x.phongToa ? ' · <span style="color:var(--bad)">đang phong tỏa</span>' : '') + '</div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="small" onclick="moBCKD(\'' + x.maNV + '\')">Xem chi tiết, chứng từ</button>' +
       (x.duocDuyet ? '<button class="small" onclick="traBCKD(\'' + x.maNV + '\')">Trả lại</button><button class="small main" onclick="duyetBCKD([\'' + x.maNV + '\'])">Duyệt</button>' : '') + '</div></div>';
   }).join('');
   if (cho.length > 1) s += '<button class="main nutTo" style="margin-top:10px" onclick="duyetBCKD(' + esc(JSON.stringify(cho.map(function(x){ return x.maNV; }))) + ')">Duyệt tất cả ' + cho.length + ' báo cáo đang chờ tôi</button>';
   s += '<p class="note">Duyệt lần lượt: trưởng phòng → kế toán → Giám đốc, có thể làm ngay trong cuộc họp đầu tháng. Duyệt xong bước Giám đốc thì doanh số, hoa hồng, thưởng hiệu quả tự chạy vào bảng lương.</p></div>';
-  return s + vGhiVPKD() + vXepNhomKD();
+  return chiKTKD() ? s : s + vGhiVPKD() + vXepNhomKD();
 }
 function moBCKD(ma){
   $('layer').innerHTML = '<div class="veil"><div class="sheet center"><p class="muted">Đang tải…</p></div></div>';

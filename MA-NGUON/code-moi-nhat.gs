@@ -708,7 +708,7 @@ function taiDuLieu_(token) {
   return {
     thongBaoCT: tbCuaToi_(nv), soLD: sldCuaToi_(nv), suCo: suCoCuaToi_(nv), saiLam: saiLamChuaDoc_(nv), congTy: t.TenCongTy || '', anh: anh, tangCa: tcInfo, coCau: hienBac_(nv, t) ? coCauLuong_(nv, t, today) : null, coCauAn: !hienBac_(nv, t), hoSo: anBac_(hoSo_(nv, t, today), nv, t), taiSan: taiSanCua_(nv.MaNV, true), tsCB: canhBaoTS_(nv.MaNV), vbCho: vbChoKy_(nv.MaNV), lvGiao: giaoLV_(nv), lvCB: ((['GD', 'HCNS'].indexOf(String(nv.VaiTro).trim()) >= 0) || giaoLV_(nv)) ? canhBaoLV_() : null, gpsMax: Number(t.DoChinhXacToiDa || 100), ipVP: String(t.IPVanPhong || '').split(/[\s,;]+/).filter(String), ipVPDiem: String(t.IPVanPhongDiem || '').trim(), banKinhCC: Number(t.BanKinhChamCong || 30), bangTin: bangTin_(today), hopDong: hopDongCua_(nv.MaNV, today), choDuyetLuong: choDuyetLuong_(nv), viecDX: viecDX_(nv), moTa: moTaNV_(nv), kd: !!nhomKD_(nv), choDuyetKD: kdChoToi_(nv), banGiao: bgCua_(nv.MaNV), serverNow: Date.now(), lichSuCC: lichSuCC_(cc),
     diemCC: rows_(SH.DIEM).map(function (p) { return { ten: String(p.TenDiem), lat: Number(p.ViDo), lng: Number(p.KinhDo), r: Number(p.BanKinh_m || 50) }; }), chuyenCan: chuyenCan_(nv, cc, month, today),
-    nv: { ma: nv.MaNV, ten: nv.HoTen, gmail: nv.Gmail, phong: nv.PhongBan, chucVu: nv.ChucVu, vaiTro: vt, coPin: !!(nv.PinHash || String(nv.MatKhauHash || '')), coMK: !!String(nv.MatKhauHash || '') },
+    nv: { ma: nv.MaNV, ten: nv.HoTen, gmail: nv.Gmail, phong: nv.PhongBan, chucVu: nv.ChucVu, vaiTro: vt, keToan: laKeToan_(nv), coPin: !!(nv.PinHash || String(nv.MatKhauHash || '')), coMK: !!String(nv.MatKhauHash || '') },
     homNay: { ngay: ymdToVN_(today), vao: vao ? fmtT_(vao.ThoiGian) : '', ra: ra ? fmtT_(ra.ThoiGian) : '', diem: vao ? vao.Diem : '', tre: vao ? Number(vao.DiTre_phut || 0) : 0 },
     thang: { ten: month.slice(5) + '/' + year, soNgay: Object.keys(soNgay).length, soLanTre: vaoThang.filter(function (r) { return Number(r.DiTre_phut) > 0; }).length },
     phep: phepTT,
@@ -3058,6 +3058,12 @@ function bcKDRow_(ma, thang) {
 }
 function donCuaBC_(r) { try { return JSON.parse(String(r && r.DonHang || '[]')) || []; } catch (e) { return []; } }
 function buocKD_(tt) { return TT_KD.indexOf(tt); }
+/* Người làm kế toán: vai trò KT, hoặc thuộc Phòng Kế toán, hoặc chức vụ kế toán (trừ kế toán kho); đã nghỉ việc thì không tính. */
+function laKeToan_(nv) {
+  if (!nv || String(nv.TrangThai || '').trim() === 'Nghỉ việc') return false;
+  const cv = String(nv.ChucVu || '').toLowerCase().normalize('NFC'), pb = String(nv.PhongBan || '').toLowerCase().normalize('NFC');
+  return String(nv.VaiTro || '').trim() === 'KT' || pb.indexOf('kế toán') >= 0 || (cv.indexOf('kế toán') >= 0 && cv.indexOf('kế toán kho') < 0);
+}
 function nguoiDuyetKD_(r, nv, dsNV) {
   const tt = String(r.TrangThai || ''), vt = String(nv.VaiTro).trim();
   const chu = dsNV.find(function (x) { return String(x.MaNV) === String(r.MaNV); });
@@ -3066,7 +3072,7 @@ function nguoiDuyetKD_(r, nv, dsNV) {
     const ql = dsGmail_(chu.GmailDuyet);
     return ql.length ? ql.indexOf(norm_(nv.Gmail)) >= 0 : vt === 'GD';
   }
-  if (tt === 'Chờ kế toán') return vt === 'KT';
+  if (tt === 'Chờ kế toán') return laKeToan_(nv) || (vt === 'GD' && !dsNV.some(function (x) { return laKeToan_(x); }));
   if (tt === 'Chờ giám đốc') return vt === 'GD';
   return false;
 }
@@ -3159,9 +3165,10 @@ function taiBaoCaoKD(token, thang, ma) {
     if (!/^\d{4}-\d{2}$/.test(String(thang || ''))) throw new Error('Chọn tháng.');
     const tg = ma ? ds.find(function (x) { return String(x.MaNV) === String(ma); }) : nv;
     if (!tg) throw new Error('Không tìm thấy nhân viên.');
-    if (String(tg.MaNV) !== String(nv.MaNV) && !quyenVoiNV_(nv, tg) && !quyenLuong_(nv)) throw new Error('Bạn không có quyền xem báo cáo này.');
+    const chiKT = String(tg.MaNV) !== String(nv.MaNV) && !quyenVoiNV_(nv, tg) && !quyenLuong_(nv);
+    if (chiKT && !(laKeToan_(nv) && nhomKD_(tg))) throw new Error('Bạn không có quyền xem báo cáo này.');
     const vp = vpKDCua_(tg.MaNV, thang).map(function (x) { return { ma: String(x.MaVP), loai: String(x.Loai), ten: VP_KD[x.Loai] || x.Loai, soTien: Number(x.SoTien) || 0, noiDung: String(x.NoiDung || ''), nguoi: String(x.NguoiGhi || ''), luc: fmtDT_(x.ThoiGian) }; });
-    return { nhom: maNhomKD_(tg), bc: bcView_(bcKDRow_(tg.MaNV, thang)), tinh: tinhKD_(tg, thang, false, ds), viPham: vp,
+    return { nhom: maNhomKD_(tg), bc: bcView_(bcKDRow_(tg.MaNV, thang)), tinh: chiKT ? null : tinhKD_(tg, thang, false, ds), viPham: vp,
       ct: CT_KD, heSo: heSoCK_(ts_()), apDungTu: String(ts_().KD_ApDungTu || '2026-11') };
   });
 }
@@ -3232,7 +3239,8 @@ function nopBaoCaoKD(token, thang, pin, ghiChu) {
 function dsBaoCaoKD(token, thang) {
   return coMemo_(function () {
     const nv = auth_(token), ds = rows_(SH.NV), vt = String(nv.VaiTro).trim();
-    if (vt === 'NV') throw new Error('Bạn không có quyền xem.');
+    if (vt === 'NV' && !laKeToan_(nv)) throw new Error('Bạn không có quyền xem.');
+    const anTien = vt === 'NV';
     const kd = ds.filter(function (x) { return nhomKD_(x) && String(x.TrangThai).trim() !== 'Nghỉ việc'; });
     const hsCK = heSoCK_(ts_()), hn = ymd_(new Date());
     return kd.map(function (x) {
@@ -3240,8 +3248,8 @@ function dsBaoCaoKD(token, thang) {
       const vps = vpKDCua_(x.MaNV, thang);
       return { don: donCuaBC_(r).map(function (d) { const n = noDon_(d, hn); return { soDon: String(d.soDon || ''), khach: String(d.khach || ''), ngayGiao: String(d.ngayGiao || ''), han: hanTT_(d.ngayGiao), giaTri: Number(d.giaTri) || 0, ck: Number(d.ck) || 0, ghiNhan: dsDon_(d, hsCK).ghiNhan, conNo: n.no, tt: n.tt }; }),
         tienViPham: vps.reduce(function (a, v) { return a + (Number(v.SoTien) || 0); }, 0), conNo: cn.no, noQuaHan: cn.quaHan, noXau: cn.noXau, maNV: String(x.MaNV), ten: x.HoTen, phong: String(x.PhongBan || ''), nhom: k.tenNhom, ql: k.ql, trangThai: r ? String(r.TrangThai) : 'Chưa nộp',
-        soDon: r ? donCuaBC_(r).length : 0, ck: r ? donCuaBC_(r).reduce(function (a, d) { return a + (Number(d.ck) || 0); }, 0) : 0, tong: r ? Number(r.TongGiaTri) || 0 : 0, dsGhiNhan: r ? Number(r.DSGhiNhan) || 0 : 0, dsTinh: k.dsTinh, tyLe: k.tyLe,
-        hoaHong: k.hoaHong, thuongHQ: k.thuongHQ, phongToa: k.phongToa, soViPham: vpKDCua_(x.MaNV, thang).length, duocDuyet: r ? nguoiDuyetKD_(r, nv, ds) : false };
+        soDon: r ? donCuaBC_(r).length : 0, ck: r ? donCuaBC_(r).reduce(function (a, d) { return a + (Number(d.ck) || 0); }, 0) : 0, tong: r ? Number(r.TongGiaTri) || 0 : 0, dsGhiNhan: r ? Number(r.DSGhiNhan) || 0 : 0, dsTinh: k.dsTinh, tyLe: anTien ? 0 : k.tyLe,
+        hoaHong: anTien ? 0 : k.hoaHong, thuongHQ: anTien ? 0 : k.thuongHQ, an: anTien, phongToa: k.phongToa, soViPham: vpKDCua_(x.MaNV, thang).length, duocDuyet: r ? nguoiDuyetKD_(r, nv, ds) : false };
     });
   });
 }
@@ -3341,7 +3349,7 @@ function xemTepKD(token, maNV, thang, id) {
   const nv = auth_(token);
   const tg = rows_(SH.NV).find(function (x) { return String(x.MaNV) === String(maNV); });
   if (!tg) throw new Error('Không tìm thấy nhân viên.');
-  if (String(tg.MaNV) !== String(nv.MaNV) && !quyenVoiNV_(nv, tg) && !quyenLuong_(nv)) throw new Error('Bạn không có quyền xem chứng từ này.');
+  if (String(tg.MaNV) !== String(nv.MaNV) && !quyenVoiNV_(nv, tg) && !quyenLuong_(nv) && !(laKeToan_(nv) && nhomKD_(tg))) throw new Error('Bạn không có quyền xem chứng từ này.');
   const co = donCuaBC_(bcKDRow_(maNV, thang)).some(function (d) { return (d.tep || []).some(function (x) { return x.id === id; }); });
   if (!co) throw new Error('Không tìm thấy chứng từ.');
   const f = DriveApp.getFileById(id), b = f.getBlob();
