@@ -9,7 +9,7 @@ const TZ = 'Asia/Ho_Chi_Minh';
 const LOAI_DON = ['Nghỉ phép năm', 'Nghỉ không lương', 'Nghỉ đột xuất', 'Nghỉ ốm đau', 'Nghỉ thai sản, khám thai', 'Nghỉ việc riêng có lương', 'Tăng ca', 'Tạm ứng lương', 'Trình duyệt', 'Đánh giá KPI', 'Xin nghỉ việc'];
 
 const HEADERS = {
-  NhanVien: ['MaNV', 'HoTen', 'Gmail', 'PhongBan', 'ChucVu', 'VaiTro', 'GmailDuyet', 'DiemChamCong', 'PhepNam', 'TrangThai', 'PinHash', 'Khoi', 'AnhDaiDien', 'Bac', 'NgayVaoLam', 'ThuViec', 'SoTaiKhoan', 'NganHang', 'PhepTon', 'CongTy', 'NgaySinh', 'SoDienThoai', 'MatKhauHash', 'NhomKD', 'HoaHongQuy', 'LuongThoaThuan', 'NgayHetThuViec'],
+  NhanVien: ['MaNV', 'HoTen', 'Gmail', 'PhongBan', 'ChucVu', 'VaiTro', 'GmailDuyet', 'DiemChamCong', 'PhepNam', 'TrangThai', 'PinHash', 'Khoi', 'AnhDaiDien', 'Bac', 'NgayVaoLam', 'ThuViec', 'SoTaiKhoan', 'NganHang', 'PhepTon', 'CongTy', 'NgaySinh', 'SoDienThoai', 'MatKhauHash', 'NhomKD', 'HoaHongQuy', 'LuongThoaThuan', 'NgayHetThuViec', 'BacCu', 'BacMoiTu'],
   DiemChamCong: ['TenDiem', 'ViDo', 'KinhDo', 'BanKinh_m'],
   ThamSo: ['ThamSo', 'GiaTri', 'GhiChu'],
   ChamCong: ['ThoiGian', 'MaNV', 'HoTen', 'PhongBan', 'Loai', 'ViDo', 'KinhDo', 'DoChinhXac_m', 'KhoangCach_m', 'Diem', 'DiTre_phut', 'HinhThuc', 'AnhID', 'VeSom_phut'],
@@ -1101,8 +1101,12 @@ function soNgayChuan_(thang, khoi, le) {
   for (let d = 1; d <= soNgayThang_(thang); d++) { const iso = thang + '-' + String(d).padStart(2, '0'); if (!le[iso]) s += heSoNgay_(iso, khoi); }
   return s;
 }
-function bacCua_(nv) {
-  const b = String(nv.Bac || '').trim().toUpperCase();
+function maBacThang_(nv, thang) {
+  const tu = String(nv.BacMoiTu || '').trim().slice(0, 7), cu = String(nv.BacCu || '').trim();
+  return (thang && cu && /^\d{4}-\d{2}$/.test(tu) && String(thang) < tu) ? cu : String(nv.Bac || '');
+}
+function bacCua_(nv, thang) {
+  const b = maBacThang_(nv, thang).trim().toUpperCase();
   return b ? (rows_(SH.BL).find(function (r) { return String(r.Bac).trim().toUpperCase() === b; }) || null) : null;
 }
 function tyLeHH_(ds, bac) {
@@ -2484,7 +2488,7 @@ function lapBangLuong_(token, thang) {
   rows_(SH.NV).filter(function (r) { return String(r.MaNV).trim() && String(r.TrangThai).trim() !== 'Nghỉ việc'; }).forEach(function (nv) {
     const kdNhom = thang >= kdTu ? nhomKD_(nv) : null;
     const b = kdNhom ? { Bac: maNhomKD_(nv), Nhom: 'C', LuongCB: kdNhom.luong, AnTrua: kdNhom.pc, XangXe: 0, KPIToiDa: kdNhom.hq, CCToiDa: kdNhom.cc }
-      : bl.find(function (x) { return String(x.Bac).trim().toUpperCase() === String(nv.Bac || '').trim().toUpperCase(); });
+      : bl.find(function (x) { return String(x.Bac).trim().toUpperCase() === maBacThang_(nv, thang).trim().toUpperCase(); });
     if (!b) { canhBao.push(nv.HoTen + ': chưa nhập Bậc lương'); return; }
     const bac = String(b.Bac).trim().toUpperCase(), nhom = String(b.Nhom).trim().toUpperCase();
     const khoi = khoi_(nv), chuan = soNgayChuan_(thang, khoi, le);

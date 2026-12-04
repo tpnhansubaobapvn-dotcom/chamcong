@@ -40,3 +40,8 @@ Hai trợ lý cùng làm cho anh Phát: Claude (app chấm công trên Apps Scri
 ## 02/12/2026 20:10 – Giao diện 108 (code vẫn 85)
 - Anh Phát yêu cầu: danh sách CV của phòng, xem CV, đọc sơ vấn đều mở toàn màn hình; bấm Quay lại là về đúng trang trước, không thoát ra ngoài.
 - `moCVPhong` mở trang toàn màn hình `trangCVP`; `xemCVUV` mở trang `trangCV` chồng lên trên (ảnh rộng tối đa 1100 px, nút phóng to, thu nhỏ, tải về; PDF vẽ từng trang bằng pdf.js, lỗi thì hiện nút mở tab mới); đổi trạng thái ứng viên thì danh sách tự cập nhật, không đóng.
+
+## 04/12/2026 12:50 – Code 86 (giao diện vẫn 108)
+- Anh Phát yêu cầu: nâng bậc lương cho nhân viên từ tháng 12/2026 mà bảng lương tháng 11 vẫn phải tính theo bậc cũ.
+- Thêm 2 cột trong tab NhanVien: `BacCu` (bậc trước khi nâng) và `BacMoiTu` (tháng bậc mới có hiệu lực, dạng yyyy-MM). Hàm `maBacThang_(nv, thang)`: lập bảng lương cho tháng trước `BacMoiTu` thì dùng `BacCu`, từ tháng đó trở đi dùng `Bac`. `lapBangLuong_` dùng hàm này.
+- Aladdin khi sao chép sang web: bậc lương phải có ngày hiệu lực, bảng lương tháng cũ không bị đổi theo bậc mới.
