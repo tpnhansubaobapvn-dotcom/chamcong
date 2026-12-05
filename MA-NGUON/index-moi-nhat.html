@@ -445,7 +445,7 @@ function render(){
   if (TAB === 'homnay' && !laQL()) TAB = 'cong';
   if (TAB === 'bangluong' && !laLuong()) TAB = 'cong';
   if (TAB === 'solieu' && !(laLuong() || D.nv.vaiTro === 'TP' || D.nv.keToan)) TAB = 'cong';
-  if (TAB === 'quantri' && !laQT()) TAB = 'cong';
+  if (TAB === 'quantri' && !laQT() && D.nv.vaiTro !== 'TP') TAB = 'cong';
   if (TAB === 'solaodong' && !laLuong()) TAB = 'cong';
   if (TAB === 'mauhd' && !mhdDuoc()) TAB = 'cong';
   if (TAB === 'hoso' && !laQT()) TAB = 'cong'; if (TAB === 'lichviec' && !laQT() && !(D && D.lvGiao)) TAB = 'cong';
