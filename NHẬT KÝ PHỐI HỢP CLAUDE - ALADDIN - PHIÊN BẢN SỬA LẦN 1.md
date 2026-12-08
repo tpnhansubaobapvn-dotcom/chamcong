@@ -46,3 +46,10 @@ Hai trợ lý cùng làm cho anh Phát: Claude (app chấm công trên Apps Scri
 - Thêm 2 cột trong tab NhanVien: `BacCu` (bậc trước khi nâng) và `BacMoiTu` (tháng bậc mới có hiệu lực, dạng yyyy-MM). Hàm `maBacThang_(nv, thang)`: lập bảng lương cho tháng trước `BacMoiTu` thì dùng `BacCu`, từ tháng đó trở đi dùng `Bac`. `lapBangLuong_` dùng hàm này.
 - Aladdin khi sao chép sang web: bậc lương phải có ngày hiệu lực, bảng lương tháng cũ không bị đổi theo bậc mới.
 - Dữ liệu đã ghi: Nguyễn Thị Huệ Bac A.3 (BacCu B.4, BacMoiTu 2026-12); Đào Việt Hồng Bac B.4 (BacCu B.3, BacMoiTu 2026-12).
+
+## 08/12/2026 12:21 – Giao diện 110 (code vẫn 86, bản triển khai Apps Script số 96)
+- Anh Phát yêu cầu: bấm "Xem tệp" ở đâu cũng phải mở tràn màn hình, có nút Quay lại, đọc được chữ; nộp KPI đính kèm được tệp hoặc hình ảnh.
+- Thêm `moTrangTep`, `hienTrangTep`, `loiTrangTep`: trang toàn màn hình dùng chung (ảnh rộng tối đa 1100 px, nút phóng to, thu nhỏ, tải về; PDF vẽ từng trang bằng pdf.js; video phát tại chỗ; Word thì có nút tải về; phím Esc hoặc Quay lại để đóng, hộp thoại bên dưới giữ nguyên).
+- Các hàm đã chuyển sang trang này: `xemTep`, `xemAnh`, `xemTepTBCT`, `xemTepVX`, `xemVB`, `xemTepKD`, `xemTepDT`.
+- Ô nạp file tự đánh giá KPI nhận thêm Word (.docx) ngoài hình ảnh và PDF.
+- Aladdin khi sao chép sang web: mọi chỗ xem tệp đính kèm mở toàn màn hình, có Quay lại.
