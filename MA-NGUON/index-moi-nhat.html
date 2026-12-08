@@ -1286,7 +1286,7 @@ function vKpi(){
   var vgv = '<h2>Việc được giao</h2>' + (!GVDS ? '<div class="box muted">Đang tải…</div>' : GVDS.cuaToi.length ? GVDS.cuaToi.map(function(x){ return theGV(x, false); }).join('') : '<div class="box muted">Chưa có việc được giao.</div>');
   return '<h2>Hiệu quả công việc</h2>' + vTongKDNhanh() + (D.kd ? hopKD() : (/kinh doanh/i.test(D.nv.phong || '') ? '<h2>Báo cáo doanh số tháng</h2><div class="box" style="border-left:4px solid #D7262E"><b>Bạn chưa được xếp nhóm lương kinh doanh</b><p class="muted" style="margin:4px 0 0">Báo trưởng phòng hoặc Giám đốc vào <b>KPI, giao việc → Xếp nhóm lương kinh doanh</b> chọn nhóm cho bạn. Xếp xong, mục nạp doanh số, chiết khấu, công nợ hiện ở đây.</p></div>' : '')) + vgv + '<h2>Nộp tự đánh giá tháng</h2><div class="box">' +
     '<label for="kT">Tháng đánh giá</label><input type="month" id="kT" value="' + thangTruoc() + '">' +
-    '<label for="kF">Nạp file tự đánh giá và kế hoạch tháng mới (ảnh hoặc PDF, số liệu xuất từ AMIS/CRM)</label><input type="file" id="kF" accept="image/*,application/pdf">' +
+    '<label for="kF">Nạp file tự đánh giá và kế hoạch tháng mới (hình ảnh, PDF hoặc Word; số liệu xuất từ AMIS/CRM)</label><input type="file" id="kF" accept="image/*,application/pdf,.docx">' +
     '<label for="kD">Điểm tự đánh giá (0–100)</label><input type="number" id="kD" min="0" max="100">' +
     '<label for="kG">Ghi chú</label><textarea id="kG" placeholder="Việc làm tốt, việc chưa đạt, kế hoạch cải thiện tháng tới"></textarea>' +
     '<p id="kE" class="err"></p><button class="main" style="margin-top:8px" onclick="nopKPI()">Ký và nộp</button></div>' +
@@ -1640,10 +1640,10 @@ function loadHN(){
     .baoCaoHomNay(TK);
 }
 function xemAnh(id){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải ảnh…</p></div></div>';
+  moTrangTep('Ảnh chấm công');
   google.script.run
-    .withSuccessHandler(function(u){ $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><img src="' + u + '" alt="Ảnh chấm công" style="max-width:100%;border-radius:10px"><button class="dong" onclick="closeLayer()">Đóng</button></div></div>'; })
-    .withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); })
+    .withSuccessHandler(function(u){ var t = $('cvTrong'); if (!t) return; t.innerHTML = '<img src="' + u + '" alt="Ảnh chấm công" style="width:100%;height:auto;display:block;border-radius:6px;background:#fff">'; var n = $('cvNut'), a = $('cvTai'); if (n) n.style.display = 'flex'; if (a) a.style.display = 'none'; })
+    .withFailureHandler(loiTrangTep)
     .xemAnh(TK, id);
 }
 
@@ -2090,7 +2090,7 @@ function docTep(fl, ok, err){
     rd.readAsDataURL(fl);
     return;
   }
-  if (!/^image\//.test(fl.type)) { err('Chỉ nhận ảnh hoặc PDF.'); return; }
+  if (!/^image\//.test(fl.type)) { err('Chỉ nhận hình ảnh, PDF hoặc Word (.docx).'); return; }
   var img = new Image(), u = URL.createObjectURL(fl);
   img.onload = function(){
     var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, 1800 / Math.max(w, h)), c = document.createElement('canvas');
@@ -2102,17 +2102,37 @@ function docTep(fl, ok, err){
   img.onerror = function(){ err('Không đọc được ảnh.'); };
   img.src = u;
 }
+function moTrangTep(td){
+  dongCV();
+  var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangCV'; w.style.zIndex = 120;
+  w.innerHTML = '<div class="tsv-dau" style="flex-wrap:wrap"><button class="small" onclick="dongCV()">← Quay lại</button><b style="flex:1;min-width:120px">' + esc(td || 'Tệp đính kèm') + '</b>' +
+    '<span id="cvNut" style="display:none;gap:6px;align-items:center"><button class="small" onclick="zoomCV(-0.25)" aria-label="Thu nhỏ">−</button><span id="cvZ" class="muted" style="min-width:44px;text-align:center">100%</span><button class="small" onclick="zoomCV(0.25)" aria-label="Phóng to">+</button><a id="cvTai" style="text-decoration:none;border:1.5px solid var(--line,#cfd5d8);border-radius:10px;padding:6px 12px;font-size:13px;color:inherit;background:var(--card)" download>Tải về</a></span></div>' +
+    '<div class="tsv-than" style="overflow:auto;padding-top:12px"><div id="cvKhung" data-z="1" style="width:100%;max-width:none;margin:0 auto"><div style="max-width:1100px;margin:0 auto" id="cvTren"></div><div style="max-width:1100px;margin:0 auto" id="cvTrong"><p class="muted">Đang tải tệp…</p></div>' +
+    '<div style="max-width:1100px;margin:18px auto 8px"><button onclick="dongCV()" style="width:100%">← Quay lại</button></div></div></div>';
+  document.body.appendChild(w);
+}
+function hienTrangTep(r, tren){
+  var w = $('trangCV'); if (!w) return;
+  var bin = atob(r.data), arr = new Uint8Array(bin.length);
+  for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+  var u = URL.createObjectURL(new Blob([arr], {type: r.mime})); w._u = u;
+  var t = $('cvTrong'), nut = $('cvNut'), tai = $('cvTai');
+  if (tren && $('cvTren')) $('cvTren').innerHTML = tren;
+  tai.href = u; tai.setAttribute('download', r.ten || 'tep'); nut.style.display = 'flex';
+  var ten = '<p class="muted" style="font-size:13px">' + esc(r.ten || '') + '</p>';
+  var duPhong = function(){
+    t.innerHTML = '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" target="_blank" rel="noopener">Mở tệp PDF trong tab mới</a></p><p class="muted" style="font-size:13px;margin:6px 0 0">Xem xong đóng tab đó là về lại đúng trang này. Trên điện thoại: bấm <a class="link" href="' + u + '" download="' + esc(r.ten || 'tep.pdf') + '">Tải về</a> rồi mở tệp.</p>' + ten;
+  };
+  if (r.mime.indexOf('image/') === 0) t.innerHTML = '<img src="' + u + '" alt="Tệp đính kèm" style="width:100%;height:auto;display:block;border-radius:6px;background:#fff">' + ten;
+  else if (r.mime === 'application/pdf') { t.innerHTML = '<p class="muted">Đang mở PDF…</p>'; vePDFCV(arr.slice(0), t, duPhong); }
+  else if (r.mime.indexOf('video/') === 0) t.innerHTML = '<video src="' + u + '" controls autoplay playsinline style="width:100%;max-height:80vh;border-radius:8px;background:#000"></video>' + ten;
+  else t.innerHTML = '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" download="' + esc(r.ten || 'tep.docx') + '">Tải tệp Word về máy để mở</a></p>' + ten;
+}
+function loiTrangTep(e){ dongCV(); toast((e && e.message) || String(e), true); }
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('trangCV')) dongCV(); });
 function xemTep(ma){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải tệp…</p></div></div>';
-  google.script.run.withSuccessHandler(function(r){
-    var bin = atob(r.data), arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = r.mime === 'application/pdf' ? '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" download="' + esc(r.ten || 'tep.pdf') + '">Tải và mở tệp PDF</a></p><p class="muted" style="font-size:13px;margin:6px 0 0">Trên điện thoại: máy tải về, bấm thông báo &quot;Đã tải xuống&quot; để mở. Trên máy tính: <a class="link" href="' + u + '" target="_blank" rel="noopener">mở trong tab mới</a>.</p>'
-      : r.mime.indexOf('image/') === 0 ? '<img src="' + u + '" alt="Tệp đính kèm" style="max-width:100%;max-height:70vh;border-radius:8px">'
-      : '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải tệp Word về máy</a></p>';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '<p class="muted">' + esc(r.ten) + '</p><button class="dong" onclick="closeLayer()">Đóng</button></div></div>';
-  }).withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); }).xemTep(TK, ma);
+  moTrangTep('Tệp đính kèm');
+  google.script.run.withSuccessHandler(function(r){ hienTrangTep(r); }).withFailureHandler(loiTrangTep).xemTep(TK, ma);
 }
 /* ---------- MẪU HỢP ĐỒNG, BIỂU MẪU ---------- */
 var MHD = undefined, MHD_LOI = '';
@@ -2427,20 +2447,8 @@ function anTBCT(ma){
   });
 }
 function xemTepTBCT(ma){
-  var truoc = $('layer').innerHTML;
-  $('layer').innerHTML = '<div class="veil"><div class="sheet center"><p class="muted">Đang tải tệp…</p></div></div>';
-  var dong = function(){ if (truoc && TBCT) veTBCT(); else closeLayer(); };
-  window.dongTepTBCT = dong;
-  google.script.run.withSuccessHandler(function(r){
-    var bin = atob(r.data), arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = r.mime.indexOf('video/') === 0 ? '<video src="' + u + '" controls autoplay style="max-width:100%;max-height:70vh;border-radius:8px"></video>'
-      : r.mime === 'application/pdf' ? '<p><a class="link" href="' + u + '" target="_blank" rel="noopener">Mở tệp PDF</a></p>'
-      : r.mime.indexOf('image/') === 0 ? '<img src="' + u + '" alt="Tệp đính kèm" style="max-width:100%;max-height:70vh;border-radius:8px">'
-      : '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải tệp Word về máy</a></p>';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '<p class="muted">' + esc(r.ten) + '</p><button class="dong" onclick="dongTepTBCT()">Đóng</button></div></div>';
-  }).withFailureHandler(function(e){ dong(); toast((e && e.message) || String(e), true); }).xemTepTBCT(TK, ma);
+  moTrangTep('Tệp đính kèm thông báo');
+  google.script.run.withSuccessHandler(function(r){ hienTrangTep(r); }).withFailureHandler(loiTrangTep).xemTepTBCT(TK, ma);
 }
 
 function hopBangTin(){
@@ -2815,17 +2823,8 @@ function xemCVUV(ma){
   }).withFailureHandler(function(e){ dongCV(); toast((e && e.message) || String(e), true); }).xemCVUngVien(TK, ma);
 }
 function xemTepVX(ma, i){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải tệp…</p></div></div>';
-  google.script.run.withSuccessHandler(function(r){
-    var bin = atob(r.data), arr = new Uint8Array(bin.length);
-    for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = r.mime.indexOf('video/') === 0 ? '<video src="' + u + '" controls autoplay style="max-width:100%;max-height:70vh;border-radius:8px"></video>'
-      : r.mime === 'application/pdf' ? '<p><a class="link" href="' + u + '" target="_blank" rel="noopener">Mở tài liệu PDF</a></p>'
-      : r.mime.indexOf('image/') === 0 ? '<img src="' + u + '" alt="Tệp đính kèm" style="max-width:100%;max-height:70vh;border-radius:8px">'
-      : '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải tệp về máy</a></p>';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '<p class="muted">' + esc(r.ten) + '</p><button class="dong" onclick="closeLayer()">Đóng</button></div></div>';
-  }).withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); }).xemTepVX(TK, ma, i);
+  moTrangTep('Tệp đính kèm');
+  google.script.run.withSuccessHandler(function(r){ hienTrangTep(r); }).withFailureHandler(loiTrangTep).xemTepVX(TK, ma, i);
 }
 function pillVX(t, qh){ var c = t === 'Hoàn thành' ? 'p-ok' : t === 'Chờ nhận' ? 'p-bad' : 'p-wait'; return '<span class="pill ' + c + '">' + esc(qh ? t + ' · quá hạn' : t) + '</span>'; }
 function hopVX(trongTrang){
@@ -3151,14 +3150,10 @@ function kyVB(ma, dongY){
   };
 }
 function xemVB(ma){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải tệp…</p></div></div>';
+  moTrangTep('Văn bản');
   google.script.run.withSuccessHandler(function(r){
-    var bin = atob(r.data), arr = new Uint8Array(bin.length); for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = /^image\//.test(r.mime) ? '<img src="' + u + '" style="max-width:100%">' : r.mime === 'application/pdf' ? '<iframe src="' + u + '" style="width:100%;height:70vh;border:0"></iframe>' : '<p>Tệp Word: bấm Tải về để mở.</p>';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet" style="max-width:900px;width:96vw"><p style="font-weight:700;color:' + (r.nguyenVen ? 'var(--ok)' : 'var(--bad)') + '">' + (r.nguyenVen ? '✓ Tệp nguyên vẹn, khớp mã xác thực lúc tạo.' : '⚠ Tệp KHÔNG khớp mã xác thực lúc tạo (đã bị thay đổi).') + '</p>' + noi +
-      '<div class="grid2" style="margin-top:8px"><a class="btn" href="' + u + '" download="' + esc(r.ten) + '" style="text-align:center">Tải về</a><button onclick="closeLayer()">Đóng</button></div></div></div>';
-  }).withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); }).xemVanBan(TK, ma);
+    hienTrangTep(r, '<p style="font-weight:700;margin:0 0 10px;color:' + (r.nguyenVen ? 'var(--ok)' : 'var(--bad)') + '">' + (r.nguyenVen ? '✓ Tệp nguyên vẹn, khớp mã xác thực lúc tạo.' : '⚠ Tệp KHÔNG khớp mã xác thực lúc tạo (đã bị thay đổi).') + '</p>');
+  }).withFailureHandler(loiTrangTep).xemVanBan(TK, ma);
 }
 function inXacNhanVB(ma){
   var v = (VBDS || []).filter(function(x){ return x.ma === ma; })[0]; if (!v) return;
@@ -3380,14 +3375,8 @@ function nopKD(){
   });
 }
 function xemTepKD(ma, th, id){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải tệp…</p></div></div>';
-  google.script.run.withSuccessHandler(function(r){
-    var bin = atob(r.data), arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = r.mime === 'application/pdf' ? '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" download="' + esc(r.ten || 'tep.pdf') + '">Tải và mở tệp PDF</a></p><p class="muted" style="font-size:13px;margin:6px 0 0">Trên điện thoại: máy tải về, bấm thông báo &quot;Đã tải xuống&quot; để mở. Trên máy tính: <a class="link" href="' + u + '" target="_blank" rel="noopener">mở trong tab mới</a>.</p>' : '<img src="' + u + '" alt="Chứng từ" style="max-width:100%;max-height:70vh;border-radius:8px">';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '<p class="muted">' + esc(r.ten) + '</p><button class="dong" onclick="closeLayer()">Đóng</button></div></div>';
-  }).withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); }).xemTepKD(TK, ma, th, id);
+  moTrangTep('Chứng từ');
+  google.script.run.withSuccessHandler(function(r){ hienTrangTep(r); }).withFailureHandler(loiTrangTep).xemTepKD(TK, ma, th, id);
 }
 
 /* --- Chốt tháng kinh doanh (trưởng phòng, kế toán, Giám đốc, HCNS) --- */
@@ -3791,16 +3780,8 @@ function chamDT(ma, maNV, i){
 function hocXongDT(ma){ call('hocXongDT', [TK, ma], function(){ toast('Đã ghi nhận bạn học xong'); DT = undefined; render(); }); }
 function anDT(ma){ if (!confirm('Ẩn bài đào tạo này? Nhân viên sẽ không thấy nữa.')) return; call('anDaoTao', [TK, ma], function(){ toast('Đã ẩn bài'); DT = undefined; render(); }); }
 function xemTepDT(ma, maNV, i){
-  $('layer').innerHTML = '<div class="veil" onclick="closeLayer()"><div class="sheet center"><p class="muted">Đang tải tài liệu…</p></div></div>';
-  google.script.run.withSuccessHandler(function(r){
-    var bin = atob(r.data), arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    var u = URL.createObjectURL(new Blob([arr], {type: r.mime}));
-    var noi = r.mime.indexOf('video/') === 0 ? '<video src="' + u + '" controls autoplay style="max-width:100%;max-height:70vh;border-radius:8px"></video>' : r.mime === 'application/pdf' ? '<p><a class="link" href="' + u + '" target="_blank" rel="noopener">Mở tài liệu PDF</a></p>'
-      : r.mime.indexOf('image/') === 0 ? '<img src="' + u + '" alt="Tài liệu" style="max-width:100%;max-height:70vh;border-radius:8px">'
-      : '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải tài liệu Word về máy</a></p>';
-    $('layer').innerHTML = '<div class="veil"><div class="sheet center">' + noi + '<p class="muted">' + esc(r.ten) + '</p><button class="dong" onclick="closeLayer()">Đóng</button></div></div>';
-  }).withFailureHandler(function(e){ closeLayer(); toast((e && e.message) || String(e), true); }).xemTepDT(TK, ma, maNV || '', i || 0);
+  moTrangTep('Tài liệu');
+  google.script.run.withSuccessHandler(function(r){ hienTrangTep(r); }).withFailureHandler(loiTrangTep).xemTepDT(TK, ma, maNV || '', i || 0);
 }
 
 function rightPanel(){
