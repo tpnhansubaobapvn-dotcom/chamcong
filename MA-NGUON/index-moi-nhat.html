@@ -2701,7 +2701,7 @@ function theUV(x, k){
     (x.kn ? '<div style="font-size:14px;margin-top:2px">' + esc(x.kn.slice(0, 220)) + (x.kn.length > 220 ? '…' : '') + '</div>' : '') +
     (x.sv && x.sv.length ? '<div style="margin-top:6px"><button class="small" style="border:1.5px solid #1d6fd8;color:#1d6fd8;font-weight:700" onclick="xemSV(\'' + x.ma + '\')">Đọc sơ vấn online (' + x.sv.length + ' câu) · mở toàn màn hình</button></div>' : '') +
     (x.ghiChu ? '<div class="muted" style="font-size:12.5px;white-space:pre-line">' + esc(x.ghiChu) + '</div>' : '') +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="small" onclick="location.href=\'tel:' + esc(x.sdt) + '\'">Gọi ' + esc(x.sdt) + '</button><button class="small" onclick="window.open(\'https://zalo.me/' + esc(x.sdt) + '\')">Zalo</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Ghi chú\')">Ghi lại trao đổi</button>' + (x.ghiChu ? '<div class="muted" style="flex-basis:100%;font-size:12px;white-space:pre-line;border-left:3px solid #2e7d32;padding-left:8px">' + esc(x.ghiChu) + '</div>' : '') + '<button class="small" onclick="xemCVUV(\'' + x.ma + '\')">Xem CV</button><button class="small" style="border-color:#2e7d32;color:#2e7d32" onclick="ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E" onclick="ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button></div></div>';
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="small" onclick="location.href=\'tel:' + esc(x.sdt) + '\'">Gọi ' + esc(x.sdt) + '</button><button class="small" onclick="window.open(\'https://zalo.me/' + esc(x.sdt) + '\')">Zalo</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Ghi chú\')">Ghi lại trao đổi</button>' + (x.ghiChu ? '<div class="muted" style="flex-basis:100%;font-size:12px;white-space:pre-line;border-left:3px solid #2e7d32;padding-left:8px">' + esc(x.ghiChu) + '</div>' : '') + '<button class="small" onclick="xemCVUV(\'' + x.ma + '\')">Xem CV</button><button class="small" style="border-color:#2e7d32;color:#2e7d32" onclick="ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E" onclick="ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button><button class="small" style="border-color:#1d6fd8;color:#1d6fd8;font-weight:700" onclick="moNhanViec(\'' + x.ma + '\')">Nhận việc</button></div></div>';
 }
 function veCVPhong(){
   var w = $('trangCVP'); if (!w || !CVP) return;
@@ -2735,7 +2735,7 @@ function hopUV(){
     (x.kn ? '<div style="font-size:14px;margin-top:2px">' + esc(x.kn.slice(0, 220)) + (x.kn.length > 220 ? '…' : '') + '</div>' : '') +
     (x.sv && x.sv.length ? '<div style="margin-top:6px"><button class="small" style="border:1.5px solid #1d6fd8;color:#1d6fd8;font-weight:700" onclick="xemSV(\'' + x.ma + '\')">Đọc sơ vấn online (' + x.sv.length + ' câu) · mở toàn màn hình</button></div>' : '') +
         (x.ghiChu ? '<div class="muted" style="font-size:12.5px;white-space:pre-line">' + esc(x.ghiChu) + '</div>' : '') +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="small" onclick="location.href=\'tel:' + esc(x.sdt) + '\'">Gọi ' + esc(x.sdt) + '</button><button class="small" onclick="window.open(\'https://zalo.me/' + esc(x.sdt) + '\')">Zalo</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Ghi chú\')">Ghi lại trao đổi</button>' + (x.ghiChu ? '<div class="muted" style="flex-basis:100%;font-size:12px;white-space:pre-line;border-left:3px solid #2e7d32;padding-left:8px">' + esc(x.ghiChu) + '</div>' : '') + '<button class="small" onclick="xemCVUV(\'' + x.ma + '\')">Xem CV</button><button class="small" style="border-color:#2e7d32;color:#2e7d32" onclick="ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E" onclick="ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button></div></div>';
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="small" onclick="location.href=\'tel:' + esc(x.sdt) + '\'">Gọi ' + esc(x.sdt) + '</button><button class="small" onclick="window.open(\'https://zalo.me/' + esc(x.sdt) + '\')">Zalo</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Ghi chú\')">Ghi lại trao đổi</button>' + (x.ghiChu ? '<div class="muted" style="flex-basis:100%;font-size:12px;white-space:pre-line;border-left:3px solid #2e7d32;padding-left:8px">' + esc(x.ghiChu) + '</div>' : '') + '<button class="small" onclick="xemCVUV(\'' + x.ma + '\')">Xem CV</button><button class="small" style="border-color:#2e7d32;color:#2e7d32" onclick="ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E" onclick="ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button><button class="small" style="border-color:#1d6fd8;color:#1d6fd8;font-weight:700" onclick="moNhanViec(\'' + x.ma + '\')">Nhận việc</button></div></div>';
     });
   });
   return s + '</div>';
@@ -2755,7 +2755,7 @@ function xemSV(ma){
     (x.ghiChu ? '<div class="muted" style="font-size:13px;white-space:pre-line;margin-top:10px">' + esc(x.ghiChu) + '</div>' : '') +
     '<h3 style="margin:22px 0 8px">Đánh giá sau khi đọc</h3>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small" onclick="xemCVUV(\'' + x.ma + '\')">Xem CV</button><button class="small" onclick="location.href=\'tel:' + esc(x.sdt) + '\'">Gọi ' + esc(x.sdt) + '</button><button class="small" onclick="window.open(\'https://zalo.me/' + esc(x.sdt) + '\')">Zalo</button><button class="small" onclick="ttUV(\'' + x.ma + '\',\'Ghi chú\')">Ghi lại trao đổi</button>' + (x.ghiChu ? '<div class="muted" style="flex-basis:100%;font-size:12px;white-space:pre-line;border-left:3px solid #2e7d32;padding-left:8px">' + esc(x.ghiChu) + '</div>' : '') + '' +
-    '<button class="small" style="border-color:#2e7d32;color:#2e7d32;font-weight:700" onclick="dongSV(); ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="dongSV(); ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E;font-weight:700" onclick="dongSV(); ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button></div>' +
+    '<button class="small" style="border-color:#2e7d32;color:#2e7d32;font-weight:700" onclick="dongSV(); ttUV(\'' + x.ma + '\',\'Mời phỏng vấn\')">Mời phỏng vấn</button><button class="small" onclick="dongSV(); ttUV(\'' + x.ma + '\',\'Đã phỏng vấn\')">Đã phỏng vấn</button><button class="small" style="border-color:#D7262E;color:#D7262E;font-weight:700" onclick="dongSV(); ttUV(\'' + x.ma + '\',\'Không phù hợp\')">Không phù hợp</button><button class="small" style="border-color:#1d6fd8;color:#1d6fd8;font-weight:700" onclick="dongSV(); moNhanViec(\'' + x.ma + '\')">Nhận việc</button></div>' +
     '<div style="margin:22px 0 8px"><button onclick="dongSV()" style="width:100%">← Quay lại</button></div>' +
     '</div></div>';
   document.body.appendChild(w);
@@ -3821,11 +3821,177 @@ function tuChoi(ma){
 
 /* ---------- PIN ---------- */
 
+
+/* ================= HỒ SƠ NHẬN VIỆC (20/12/2026, anh Phát yêu cầu) =================
+   Bấm "Nhận việc" trên thẻ ứng viên -> mở trang toàn màn hình gồm: thông tin người lao động,
+   giấy tờ phải nộp, thỏa thuận - cam kết, mẫu hợp đồng để in ra ký.
+   Trưởng bộ phận và Giám đốc được điền; chỉ Giám đốc sửa được sau khi đã lưu. */
+var NVC = null, NVC_MA = '', NVC_LOI = '';
+
+function nvcDuoc(){ return !!D && ['TP','GD'].indexOf(D.nv.vaiTro) >= 0; }
+
+function moNhanViec(ma){
+  if (!nvcDuoc()) { toast('Chỉ Trưởng bộ phận và Giám đốc mở được hồ sơ nhận việc.', true); return; }
+  dongNVC(); NVC_MA = ma; NVC = null; NVC_LOI = '';
+  var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangNVC';
+  w.innerHTML = '<div class="tsv-dau"><button class="small" onclick="dongNVC()">← Quay lại</button><b>Hồ sơ nhận việc</b></div><div class="tsv-than"><div class="tsv-cot"><div class="box muted">Đang mở hồ sơ…</div></div></div>';
+  document.body.appendChild(w);
+  call('napNhanViec', [TK, ma], function(r){ NVC = r; veNVC(); }, function(e){ NVC_LOI = (e && e.message) || String(e); veNVC(); });
+}
+function dongNVC(){ var w = $('trangNVC'); if (w) w.remove(); NVC_MA = ''; NVC = null; }
+
+function nvcO(id, nhan, gt, kieu, rong){
+  return '<div style="' + (rong ? 'grid-column:1/-1;' : '') + 'display:flex;flex-direction:column;gap:3px"><label for="' + id + '" style="font-size:12.5px;color:var(--muted)">' + esc(nhan) + '</label>' +
+    '<input id="' + id + '" type="' + (kieu || 'text') + '" value="' + esc(gt == null ? '' : gt) + '"></div>';
+}
+
+function veNVC(){
+  var c = $('trangNVC'); if (!c) return;
+  var o = c.querySelector('.tsv-cot');
+  if (NVC_LOI) { o.innerHTML = '<div class="box" style="border:2px solid var(--bad);color:var(--bad)">Không mở được: ' + esc(NVC_LOI) + '</div>'; return; }
+  if (!NVC) { o.innerHTML = '<div class="box muted">Đang mở hồ sơ…</div>'; return; }
+  var uv = NVC.uv, h = NVC.hs || {}, chot = NVC.daChot, suaDuoc = NVC.duocSua;
+  var khoa = chot && !suaDuoc;
+  var s = '';
+
+  s += '<div class="box" style="border:2px solid var(--bad);background:rgba(215,38,46,.06)">' +
+    '<b style="color:var(--bad)">Đọc kỹ trước khi lưu</b>' +
+    '<ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5">' +
+    '<li>Thông tin khai ở đây phải <b>chính xác</b>, đối chiếu đúng căn cước và giấy tờ gốc của người lao động.</li>' +
+    '<li><b>Lưu rồi là chốt</b>: không tự sửa, không tự gỡ được. Chỉ Giám đốc mới sửa được, cần đổi thì phải nhờ HCNS, rất mất công.</li>' +
+    '<li>Khi lưu phải nhập <b>mật khẩu đăng nhập app</b> của bạn để xác nhận.</li>' +
+    '</ul></div>';
+
+  s += '<div class="box"><b>Ứng viên</b><div style="margin-top:6px;font-size:14px">' + esc(uv.ten) + ' · ' + esc(uv.sdt) + (uv.namSinh ? ' · ' + esc(uv.namSinh) : '') + '<br><span class="muted">Vị trí ứng tuyển: ' + esc(uv.viTri) + (uv.khuVuc ? ' · ' + esc(uv.khuVuc) : '') + '</span></div>' +
+    (chot ? '<div class="muted" style="margin-top:6px;font-size:12.5px">Đã lập: ' + esc(h.nguoiLap) + ' · ' + esc(h.tgLap) + (h.nguoiSua ? '<br>Sửa lần cuối: ' + esc(h.nguoiSua) + ' · ' + esc(h.tgSua) : '') + '</div>' : '') + '</div>';
+
+  if (khoa) s += '<div class="box" style="border:1.5px solid var(--bad);color:var(--bad)">Hồ sơ đã chốt. Bạn xem được nhưng không sửa được, chỉ Giám đốc sửa được. Cần đổi thì báo HCNS.</div>';
+
+  s += '<div class="box"><b>A. Thông tin người lao động</b>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px">' +
+    nvcO('n_ten', 'Họ và tên (ghi đúng căn cước)', h.ten || uv.ten, 'text', true) +
+    nvcO('n_ns', 'Ngày sinh', h.ngaySinh || '', 'date') +
+    '<div style="display:flex;flex-direction:column;gap:3px"><label for="n_gt" style="font-size:12.5px;color:var(--muted)">Giới tính</label><select id="n_gt"><option value="Nam"' + (h.gioiTinh === 'Nam' ? ' selected' : '') + '>Nam</option><option value="Nữ"' + (h.gioiTinh === 'Nữ' ? ' selected' : '') + '>Nữ</option></select></div>' +
+    nvcO('n_cccd', 'Số căn cước công dân', h.cccd || '') +
+    nvcO('n_ncap', 'Ngày cấp căn cước', h.ngayCap || '', 'date') +
+    nvcO('n_noicap', 'Nơi cấp', h.noiCap || '', 'text', true) +
+    nvcO('n_tt', 'Địa chỉ thường trú', h.thuongTru || '', 'text', true) +
+    nvcO('n_noio', 'Nơi ở hiện tại', h.noiO || uv.khuVuc || '', 'text', true) +
+    nvcO('n_sdt', 'Số điện thoại', h.sdt || uv.sdt) +
+    nvcO('n_mail', 'Mail cá nhân', h.mail || '') +
+    nvcO('n_hv', 'Trình độ phổ thông', h.hocVan || '') +
+    nvcO('n_cm', 'Trình độ chuyên môn, chuyên ngành', h.chuyenMon || '') +
+    nvcO('n_mst', 'Mã số thuế cá nhân', h.mst || '') +
+    nvcO('n_bhxh', 'Mã số BHXH', h.bhxh || '') +
+    nvcO('n_than', 'Người thân báo tin khi cần', h.nguoiThan || '') +
+    nvcO('n_sdtthan', 'Số điện thoại người thân', h.sdtThan || '') +
+    '</div></div>';
+
+  s += '<div class="box"><b>B. Công việc và hợp đồng</b>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px">' +
+    '<div style="display:flex;flex-direction:column;gap:3px"><label for="n_cty" style="font-size:12.5px;color:var(--muted)">Công ty ký hợp đồng</label><select id="n_cty"><option value="Dây Cáp Thép Việt Nam"' + (h.cty === 'Dây Cáp Thép Việt Nam' ? ' selected' : '') + '>Dây Cáp Thép Việt Nam</option><option value="Bao Báp Việt Nam"' + (h.cty === 'Bao Báp Việt Nam' ? ' selected' : '') + '>Bao Báp Việt Nam</option></select></div>' +
+    nvcO('n_phong', 'Phòng ban', h.phong || '') +
+    nvcO('n_cv', 'Vị trí công việc', h.chucVu || uv.viTri || '') +
+    nvcO('n_nvao', 'Ngày vào làm', h.ngayVao || '', 'date') +
+    '<div style="display:flex;flex-direction:column;gap:3px"><label for="n_loai" style="font-size:12.5px;color:var(--muted)">Loại hợp đồng</label><select id="n_loai"><option value="Thử việc"' + (h.loaiHD === 'Thử việc' ? ' selected' : '') + '>Thử việc</option><option value="Xác định thời hạn 12 tháng"' + (h.loaiHD === 'Xác định thời hạn 12 tháng' ? ' selected' : '') + '>Xác định thời hạn 12 tháng</option><option value="Không xác định thời hạn"' + (h.loaiHD === 'Không xác định thời hạn' ? ' selected' : '') + '>Không xác định thời hạn</option></select></div>' +
+    nvcO('n_tv', 'Thử việc mấy tháng', h.soThangTV || '') +
+    nvcO('n_luong', 'Lương thỏa thuận', h.luong || '', 'text', true) +
+    '</div></div>';
+
+  s += '<div class="box"><b>C. Giấy tờ người lao động phải nộp</b><p class="muted" style="margin:4px 0 6px;font-size:12.5px">Tích vào giấy tờ đã nhận đủ.</p>' +
+    (NVC.giayTo || []).map(function(g, i){
+      var on = (h.giayTo || []).indexOf(g) >= 0;
+      return '<label style="display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13.5px"><input type="checkbox" class="n_gt_i" data-v="' + esc(g) + '"' + (on ? ' checked' : '') + ' style="margin-top:3px">' + esc(g) + '</label>';
+    }).join('') + '</div>';
+
+  s += '<div class="box"><b>D. Thỏa thuận và cam kết của người lao động</b><p class="muted" style="margin:4px 0 6px;font-size:12.5px">Phải tích đủ tất cả mới lưu được.</p>' +
+    (NVC.thoaThuan || []).map(function(g){
+      var on = (h.thoaThuan || []).indexOf(g) >= 0;
+      return '<label style="display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13.5px"><input type="checkbox" class="n_tt_i" data-v="' + esc(g) + '"' + (on ? ' checked' : '') + ' style="margin-top:3px">' + esc(g) + '</label>';
+    }).join('') +
+    '<label for="n_ck" style="display:block;margin-top:10px;font-size:12.5px;color:var(--muted)">Nội dung cam kết viết thêm (nếu có)</label>' +
+    '<textarea id="n_ck" rows="4" placeholder="Ví dụ: cam kết bồi thường chi phí đào tạo, cam kết làm đủ thời gian, cam kết không làm thêm cho đối thủ…">' + esc(h.camKet || '') + '</textarea>' +
+    '<label for="n_file" style="display:block;margin-top:10px;font-size:12.5px;color:var(--muted)">Nạp file bản cam kết người lao động đã ký (ảnh, PDF, Word)' + (h.coTep ? ' — đã có file, nạp file mới sẽ thay file cũ' : '') + '</label>' +
+    '<input id="n_file" type="file" accept="image/*,application/pdf,.doc,.docx">' +
+    '</div>';
+
+  var mau = NVC.mau || [];
+  s += '<div class="box"><b>E. Mẫu hợp đồng, biểu mẫu để in ra ký</b><p class="muted" style="margin:4px 0 8px;font-size:12.5px">Tải về, điền thông tin người lao động, in 2 bản rồi ký. Không sửa các điều khoản.</p>' +
+    (mau.length ? mau.map(function(x){
+      return '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px;font-weight:600;font-size:13.5px">' + esc(x.tieuDe) + '</div><button class="small main" onclick="xemTepDT(\'' + esc(x.ma) + '\', \'\', 0)">Tải về</button></div>';
+    }).join('') : '<div class="muted" style="font-size:13px">Chưa có mẫu nào trong mục Mẫu hợp đồng. Vào mục <b>Mẫu hợp đồng, biểu mẫu nhân sự</b> đưa mẫu lên trước.</div>') +
+    '<div style="margin-top:10px"><button class="small" onclick="inNVC()">In bản khai này để kẹp vào hồ sơ</button></div></div>';
+
+  if (!khoa) {
+    s += '<div class="box" style="border:2px solid var(--ok,#2e7d32)"><b>Lưu và chốt hồ sơ</b>' +
+      '<p class="muted" style="margin:4px 0 8px;font-size:12.5px">Kiểm lại một lượt toàn bộ thông tin phía trên. Bấm Lưu là chốt, không tự sửa lại được.</p>' +
+      '<p id="n_err" class="err" style="margin:0 0 6px"></p>' +
+      '<button class="main" id="n_luu" onclick="luuNVC()" style="font-weight:800">' + (chot ? 'Lưu lại hồ sơ (Giám đốc sửa)' : 'Lưu và chốt hồ sơ nhận việc') + '</button></div>';
+  }
+  o.innerHTML = s;
+}
+
+function inNVC(){
+  var w = $('trangNVC'); if (!w) return;
+  var cu = document.body.getAttribute('data-in') || '';
+  document.body.setAttribute('data-in', cu);
+  window.print();
+}
+
+function luuNVC(){
+  var e = $('n_err'), b = $('n_luu');
+  var gt = [].slice.call(document.querySelectorAll('.n_gt_i')).filter(function(x){ return x.checked; }).map(function(x){ return x.getAttribute('data-v'); });
+  var tt = [].slice.call(document.querySelectorAll('.n_tt_i')).filter(function(x){ return x.checked; }).map(function(x){ return x.getAttribute('data-v'); });
+  if (tt.length < (NVC.thoaThuan || []).length) { e.textContent = 'Phải tích đủ tất cả các thỏa thuận ở mục D.'; return; }
+  var f = {
+    ten: $('n_ten').value, ngaySinh: $('n_ns').value, gioiTinh: $('n_gt').value,
+    cccd: $('n_cccd').value, ngayCap: $('n_ncap').value, noiCap: $('n_noicap').value,
+    thuongTru: $('n_tt').value, noiO: $('n_noio').value, sdt: $('n_sdt').value, mail: $('n_mail').value,
+    hocVan: $('n_hv').value, chuyenMon: $('n_cm').value, mst: $('n_mst').value, bhxh: $('n_bhxh').value,
+    nguoiThan: $('n_than').value, sdtThan: $('n_sdtthan').value,
+    cty: $('n_cty').value, phong: $('n_phong').value, chucVu: $('n_cv').value,
+    ngayVao: $('n_nvao').value, loaiHD: $('n_loai').value, soThangTV: $('n_tv').value, luong: $('n_luong').value,
+    giayTo: gt, thoaThuan: tt, camKet: $('n_ck').value
+  };
+  if (String(f.ten || '').trim().split(/\s+/).length < 2) { e.textContent = 'Nhập đủ họ và tên.'; return; }
+  if (String(f.cccd || '').replace(/[^0-9]/g, '').length < 9) { e.textContent = 'Số căn cước chưa đúng.'; return; }
+  if (!f.ngayVao) { e.textContent = 'Chọn ngày vào làm.'; return; }
+  if (!String(f.chucVu || '').trim()) { e.textContent = 'Nhập vị trí công việc.'; return; }
+  var fl = $('n_file').files && $('n_file').files[0];
+  var chay = function(){
+    e.textContent = ''; b.textContent = 'Đang lưu…';
+    askPin('Nhập mật khẩu đăng nhập app để chốt hồ sơ nhận việc của ' + f.ten + '. Lưu rồi không tự sửa được.', function(pin){
+      call('luuNhanViec', [TK, NVC_MA, f, pin], function(){
+        closeLayer(); toast('Đã chốt hồ sơ nhận việc'); dongNVC(); UV = undefined; render();
+      }, pinErr);
+    });
+    b.textContent = NVC.daChot ? 'Lưu lại hồ sơ (Giám đốc sửa)' : 'Lưu và chốt hồ sơ nhận việc';
+  };
+  if (fl) { e.textContent = 'Đang chuẩn bị file…'; docTep(fl, function(tep){ f.file = tep; chay(); }, function(m){ e.textContent = m; }); }
+  else chay();
+}
+
+function mkKhoa(){ try { return 'mk_' + ((D && D.nv && D.nv.mail) || 'x'); } catch(e){ return 'mk_x'; } }
+function mkDaNho(){ try { var v = localStorage.getItem(mkKhoa()); return v ? atob(v) : ''; } catch(e){ return ''; } }
+function datMKNho(p){ try { localStorage.setItem(mkKhoa(), btoa(p)); } catch(e){} }
+function xoaMKNho(){ try { localStorage.removeItem(mkKhoa()); } catch(e){} }
+function hienMK(){
+  var i = $('pin'), b = $('pinMat'); if (!i) return;
+  if (i.type === 'password') { i.type = 'text'; if (b) b.textContent = 'Ẩn'; }
+  else { i.type = 'password'; if (b) b.textContent = 'Hiện'; }
+}
+
 function askPin(title, cb, mustSet){
   if (!mustSet) title = String(title).replace(/mã PIN|PIN/g, 'mật khẩu đăng nhập');
+  var nho = mustSet ? '' : mkDaNho();
   $('layer').innerHTML = '<div class="veil"><div class="sheet"><p style="margin:0 0 6px">' + esc(title) + '</p>' +
-    (mustSet ? '<input id="pin" type="password" autocomplete="current-password" placeholder="Mật khẩu đăng nhập app">' : '<input id="pin" type="password" class="pin" autocomplete="current-password" placeholder="Mật khẩu đăng nhập app">') +
+    '<div style="position:relative">' +
+    (mustSet ? '<input id="pin" type="password" autocomplete="current-password" placeholder="Mật khẩu đăng nhập app">' : '<input id="pin" type="password" class="pin" autocomplete="current-password" placeholder="Mật khẩu đăng nhập app" value="' + esc(nho) + '" style="padding-right:62px">') +
+    (mustSet ? '' : '<button type="button" id="pinMat" onclick="hienMK()" class="small" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:3px 10px;font-size:12.5px">Hiện</button>') +
+    '</div>' +
     (mustSet ? '<label for="pin2">Nhập lại mã PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="4" class="pin">' : '') +
+    (mustSet ? '' : '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13px"><input type="checkbox" id="pinNho"' + (nho ? ' checked' : '') + ' style="margin-top:3px">Ghi nhớ mật khẩu trên máy này, lần sau khỏi gõ lại</label>' +
+      '<p class="muted" style="margin:3px 0 0;font-size:12px">Chỉ tích khi đây là máy riêng của bạn. Máy dùng chung thì đừng tích.</p>') +
     '<p id="pe" class="err"></p><div class="grid2">' + (mustSet ? '<span></span>' : '<button onclick="closeLayer()">Hủy</button>') +
     '<button class="main" id="okb">Xác nhận</button></div></div></div>';
   $('pin').focus();
@@ -3833,6 +3999,7 @@ function askPin(title, cb, mustSet){
     var p = $('pin').value.trim();
     if (mustSet ? !/^\d{4}$/.test(p) : !p) { $('pe').textContent = mustSet ? 'PIN gồm đúng 4 chữ số.' : 'Nhập mật khẩu đăng nhập.'; return; }
     if (mustSet && p !== $('pin2').value.trim()) { $('pe').textContent = 'Hai lần nhập chưa khớp.'; return; }
+    if (!mustSet) { if ($('pinNho') && $('pinNho').checked) datMKNho(p); else xoaMKNho(); }
     $('pe').textContent = ''; $('okb').textContent = 'Đang xử lý…';
     cb(p);
   };

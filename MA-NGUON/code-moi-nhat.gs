@@ -4,7 +4,7 @@
  * Lần đầu: chọn hàm CAI_DAT_LAN_DAU rồi bấm Chạy.
  */
 
-const SH = { NV: 'NhanVien', DIEM: 'DiemChamCong', TS: 'ThamSo', CC: 'ChamCong', DON: 'DonTu', LOG: 'NhatKy', QC: 'QuyChe', MT: 'MoTaCongViec', BL: 'BacLuong', SL: 'SoLieuThang', LE: 'NgayLe', VP: 'ViPham', GV: 'GiaoViec', DH: 'DonHangLoi', VD: 'VinhDanh', HD: 'HopDong', BG: 'BanGiao', HS: 'HoSoNV', TSAN: 'TaiSan', TSLOG: 'TaiSanLog', VX: 'ViecDotXuat', BCKD: 'BaoCaoKD', VPKD: 'ViPhamKD', DT: 'DaoTao', DTH: 'DaoTaoHoc', DXDT: 'DeXuatDaoTao', DTBL: 'DaoTaoBinhLuan', UV: 'UngVien', LV: 'LichViecHCNS', VB: 'VanBanKy' };
+const SH = { NV: 'NhanVien', DIEM: 'DiemChamCong', TS: 'ThamSo', CC: 'ChamCong', DON: 'DonTu', LOG: 'NhatKy', QC: 'QuyChe', MT: 'MoTaCongViec', BL: 'BacLuong', SL: 'SoLieuThang', LE: 'NgayLe', VP: 'ViPham', GV: 'GiaoViec', DH: 'DonHangLoi', VD: 'VinhDanh', HD: 'HopDong', BG: 'BanGiao', HS: 'HoSoNV', TSAN: 'TaiSan', TSLOG: 'TaiSanLog', VX: 'ViecDotXuat', BCKD: 'BaoCaoKD', VPKD: 'ViPhamKD', DT: 'DaoTao', DTH: 'DaoTaoHoc', DXDT: 'DeXuatDaoTao', DTBL: 'DaoTaoBinhLuan', UV: 'UngVien', LV: 'LichViecHCNS', VB: 'VanBanKy', NVC: 'NhanViec' };
 const TZ = 'Asia/Ho_Chi_Minh';
 const LOAI_DON = ['Nghỉ phép năm', 'Nghỉ không lương', 'Nghỉ đột xuất', 'Nghỉ ốm đau', 'Nghỉ thai sản, khám thai', 'Nghỉ việc riêng có lương', 'Tăng ca', 'Tạm ứng lương', 'Trình duyệt', 'Đánh giá KPI', 'Xin nghỉ việc'];
 
@@ -28,6 +28,7 @@ const HEADERS = {
   ViPhamKD: ['MaVP', 'Thang', 'MaNV', 'HoTen', 'Loai', 'SoTien', 'NoiDung', 'NguoiGhi', 'ThoiGian', 'TrangThai'],
   ViecDotXuat: ['MaVX', 'NgayGiao', 'NguoiGiao', 'GmailGiao', 'MaNV', 'HoTen', 'NoiDung', 'HanChot', 'TrangThai', 'NgayNhan', 'NgayXong', 'GhiChu', 'TepDinhKem'],
   HoSoNV: ['MaHS', 'MaNV', 'HoTen', 'LoaiHS', 'TenTep', 'TepDinhKem', 'GhiChu', 'NguoiNap', 'ThoiGian'],
+  NhanViec: ['MaNVC', 'MaUV', 'HoTen', 'NgaySinh', 'GioiTinh', 'SoCCCD', 'NgayCapCCCD', 'NoiCapCCCD', 'ThuongTru', 'NoiO', 'SDT', 'MailCaNhan', 'HocVan', 'ChuyenMon', 'MaSoThue', 'MaSoBHXH', 'NguoiThan', 'SDTNguoiThan', 'CongTy', 'PhongBan', 'ChucVu', 'NgayVaoLam', 'LoaiHD', 'SoThangTV', 'LuongThoaThuan', 'GiayTo', 'ThoaThuan', 'CamKet', 'TepDinhKem', 'TrangThai', 'NguoiLap', 'ThoiGianLap', 'NguoiSua', 'ThoiGianSua'],
   BanGiao: ['MaBG', 'MaDon', 'MaNV', 'HoTen', 'NguoiNhan', 'NgayBanGiao', 'NoiDung', 'TepDinhKem', 'TrangThai', 'NguoiLap', 'ThoiGian'],
   HopDong: ['MaHD', 'MaNV', 'HoTen', 'LoaiHD', 'SoHD', 'NgayKy', 'TuNgay', 'DenNgay', 'TepDinhKem', 'GhiChu', 'NguoiNap', 'ThoiGian'],
   TaiSan: ['MaTS', 'MaNV', 'HoTen', 'Loai', 'Ten', 'MaSo', 'TenDangNhap', 'MatKhau', 'NgayCap', 'TinhTrang', 'GhiChu', 'CapNhat', 'NguoiCapNhat', 'Hang', 'Model', 'IMEI', 'SoThueBao', 'NhaMang', 'CauHinh', 'PhuKien', 'XacNhanLuc'],
@@ -57,7 +58,8 @@ const API_FN = {
   hoiNoiQuy: hoiNoiQuy, baoCaoHomNay: baoCaoHomNay, xemAnh: xemAnh, datAnhDaiDien: datAnhDaiDien, taiMoTa: taiMoTa, xemTep: xemTep, lapViPham: lapViPham, dsViPham: dsViPham,
   giaoViec: giaoViec, dsGiaoViec: dsGiaoViec, lichSuSoLieu: lichSuSoLieu, dsBangLuong: dsBangLuong,
   dsNhanVienTatCa: dsNhanVienTatCa, lichSu: lichSu, deNghiCapNhat: deNghiCapNhat, duyetBangLuong: duyetBangLuong, tomTatBangLuong: tomTatBangLuong, thongBao: thongBao, soLaoDong: soLaoDong, luuSoLaoDong: luuSoLaoDong, khaiSoLaoDong: khaiSoLaoDong, dsThongBaoCT: dsThongBaoCT, dangThongBaoCT: dangThongBaoCT, docThongBaoCT: docThongBaoCT, anThongBaoCT: anThongBaoCT, xemTepTBCT: xemTepTBCT, trinhDuyetLuong: trinhDuyetLuong, khoaBangLuong: khoaBangLuong, tongHopTaiSan: tongHopTaiSan, xacNhanTaiSan: xacNhanTaiSan, xemBangLuong: xemBangLuong, dsLichViec: dsLichViec, luuLichViec: luuLichViec, xongLichViec: xongLichViec, dsVanBan: dsVanBan, taoVanBan: taoVanBan, kyVanBan: kyVanBan, xemVanBan: xemVanBan, napMoTa: napMoTa, luuMoTaNV: luuMoTaNV, quanTriCongTy: quanTriCongTy, datNgaySinh: datNgaySinh, luuVinhDanh: luuVinhDanh, napHopDong: napHopDong, luuBanGiao: luuBanGiao, hoSoNhanVien: hoSoNhanVien, capNhatHoSoNV: capNhatHoSoNV, napHoSo: napHoSo, themNhanVien: themNhanVien, luuTaiSan: luuTaiSan, lichSuTaiSan: lichSuTaiSan, taiBaoCaoKD: taiBaoCaoKD, luuDonKD: luuDonKD, xoaDonKD: xoaDonKD, nopBaoCaoKD: nopBaoCaoKD, dsBaoCaoKD: dsBaoCaoKD, duyetBaoCaoKD: duyetBaoCaoKD, ghiViPhamKD: ghiViPhamKD, goViPhamKD: goViPhamKD, datNhomKD: datNhomKD, xemTepKD: xemTepKD, taiDaoTao: taiDaoTao, luuDaoTao: luuDaoTao, anDaoTao: anDaoTao, hocXongDT: hocXongDT, xemTepDT: xemTepDT, nopBaiDT: nopBaiDT, chamBaiDT: chamBaiDT, guiDeXuatDT: guiDeXuatDT, phanHoiDeXuatDT: phanHoiDeXuatDT, themTepDT: themTepDT, binhLuanDT: binhLuanDT, suaDaoTao: suaDaoTao, goTepDT: goTepDT, giaoViecDX: giaoViecDX, capNhatViecDX: capNhatViecDX, themTepVX: themTepVX, xemTepVX: xemTepVX, lapDonHangLoi: lapDonHangLoi, dsDonHangLoi: dsDonHangLoi, capNhatDonHangLoi: capNhatDonHangLoi,
-  lapBangLuong: lapBangLuong, congBoLuong: congBoLuong, phieuLuong: phieuLuong, dsNhanVienQL: dsNhanVienQL, nhapSoLieu: nhapSoLieu
+  lapBangLuong: lapBangLuong, congBoLuong: congBoLuong, phieuLuong: phieuLuong, dsNhanVienQL: dsNhanVienQL, nhapSoLieu: nhapSoLieu,
+  napNhanViec: napNhanViec, luuNhanViec: luuNhanViec
 };
 
 const KHOI_UV = { kd: 'Kinh doanh', kdbl: 'Kinh doanh Bình Long', kho: 'Kho', gc: 'Gia công cơ khí', vt: 'Vật tư, mua hàng', kt: 'Kế toán', hcns: 'Hành chính nhân sự', mkt: 'Marketing' };
@@ -3995,4 +3997,122 @@ function CAI_SAO_LUU_TU_DONG() {
   ScriptApp.newTrigger('SAO_LUU_HANG_NGAY').timeBased().everyDays(1).atHour(1).inTimezone(TZ).create();
   SAO_LUU_HANG_NGAY();
   Logger.log('XONG CAI SAO LUU');
+}
+
+/* ================= NHẬN VIỆC (hồ sơ ứng viên trúng tuyển) =================
+   20/12/2026 - anh Phát yêu cầu: bấm "Nhận việc" trên hồ sơ ứng viên thì mở một trang gồm
+   giấy tờ phải nộp, các thỏa thuận, cam kết của ứng viên và mẫu hợp đồng để in ra ký, nộp lại.
+   Quyền: Trưởng bộ phận (TP) hoặc Giám đốc (GD) được điền; CHỈ Giám đốc được sửa sau khi đã lưu.
+   Lưu phải nhập mật khẩu đăng nhập app; lưu rồi không tự gỡ được, phải nhờ HCNS. */
+
+var NVC_GIAYTO = [
+  'Căn cước công dân (2 mặt)',
+  'Sơ yếu lý lịch có xác nhận địa phương',
+  'Giấy khám sức khỏe trong 6 tháng',
+  'Bằng cấp, chứng chỉ chuyên môn',
+  'Giấy xác nhận cư trú hoặc sổ hộ khẩu',
+  '4 ảnh 3x4 chụp trong 6 tháng',
+  'Sổ BHXH (nếu đã có)',
+  'Giấy xác nhận mã số thuế cá nhân (nếu đã có)',
+  'Quyết định thôi việc hoặc giấy xác nhận của công ty cũ (nếu có)'
+];
+var NVC_THOATHUAN = [
+  'Đã đọc và đồng ý Nội quy lao động của công ty',
+  'Đã đọc và đồng ý Quy chế lương, thưởng, phụ cấp',
+  'Cam kết bảo mật: giá vốn, giá bán, nhà cung cấp, khách hàng, dữ liệu nội bộ',
+  'Đồng ý cho công ty xử lý dữ liệu cá nhân phục vụ quản lý lao động theo quy định',
+  'Cam kết thông tin khai trong hồ sơ là đúng sự thật',
+  'Đồng ý chấm công bằng ảnh trong phạm vi điểm chấm công của công ty'
+];
+
+function nvcQuyen_(nv) {
+  var vt = String(nv.VaiTro || '').trim();
+  return { dien: vt === 'GD' || vt === 'TP', sua: vt === 'GD' };
+}
+
+function napNhanViec(token, maUV) {
+  var nv = auth_(token), q = nvcQuyen_(nv);
+  if (!q.dien && !q.sua) throw new Error('Chỉ Trưởng bộ phận và Giám đốc mở được hồ sơ nhận việc.');
+  var r = rows_(SH.UV).find(function (x) { return String(x.MaUV) === String(maUV); });
+  if (!r || !uvXem_(nv, r)) throw new Error('Không tìm thấy hồ sơ ứng viên.');
+  var cu = null;
+  try { cu = rows_(SH.NVC).find(function (x) { return String(x.MaUV) === String(maUV); }) || null; } catch (e) { cu = null; }
+  var js = function (v) { try { return JSON.parse(v || '[]'); } catch (e) { return []; } };
+  var hs = cu ? {
+    ten: String(cu.HoTen || ''), ngaySinh: String(cu.NgaySinh || ''), gioiTinh: String(cu.GioiTinh || ''),
+    cccd: String(cu.SoCCCD || ''), ngayCap: String(cu.NgayCapCCCD || ''), noiCap: String(cu.NoiCapCCCD || ''),
+    thuongTru: String(cu.ThuongTru || ''), noiO: String(cu.NoiO || ''), sdt: String(cu.SDT || ''), mail: String(cu.MailCaNhan || ''),
+    hocVan: String(cu.HocVan || ''), chuyenMon: String(cu.ChuyenMon || ''), mst: String(cu.MaSoThue || ''), bhxh: String(cu.MaSoBHXH || ''),
+    nguoiThan: String(cu.NguoiThan || ''), sdtThan: String(cu.SDTNguoiThan || ''),
+    cty: String(cu.CongTy || ''), phong: String(cu.PhongBan || ''), chucVu: String(cu.ChucVu || ''),
+    ngayVao: String(cu.NgayVaoLam || ''), loaiHD: String(cu.LoaiHD || ''), soThangTV: String(cu.SoThangTV || ''),
+    luong: String(cu.LuongThoaThuan || ''), giayTo: js(cu.GiayTo), thoaThuan: js(cu.ThoaThuan),
+    camKet: String(cu.CamKet || ''), coTep: !!String(cu.TepDinhKem || ''),
+    nguoiLap: String(cu.NguoiLap || ''), tgLap: cu.ThoiGianLap ? Utilities.formatDate(new Date(cu.ThoiGianLap), TZ, 'dd/MM/yyyy HH:mm') : '',
+    nguoiSua: String(cu.NguoiSua || ''), tgSua: cu.ThoiGianSua ? Utilities.formatDate(new Date(cu.ThoiGianSua), TZ, 'dd/MM/yyyy HH:mm') : ''
+  } : null;
+  var mau = [];
+  try {
+    mau = rows_(SH.DT).filter(function (x) {
+      return String(x.TepDinhKem || '') && /^(HỢP ĐỒNG|PHỤ LỤC|CAM KẾT|BẢO MẬT|THỎA THUẬN)/i.test(String(x.TieuDe || '').trim());
+    }).map(function (x) { return { ma: String(x.MaDT), tieuDe: String(x.TieuDe) }; });
+  } catch (e) { mau = []; }
+  return {
+    uv: { ma: String(r.MaUV), ten: String(r.HoTen), sdt: sdtUV_(r.SDT), namSinh: String(r.NamSinh || ''), khuVuc: String(r.KhuVuc || ''), viTri: String(r.ViTri || ''), khoi: String(r.Khoi || ''), trangThai: String(r.TrangThai || '') },
+    hs: hs, mau: mau, giayTo: NVC_GIAYTO, thoaThuan: NVC_THOATHUAN,
+    duocDien: q.dien, duocSua: q.sua, daChot: !!hs
+  };
+}
+
+function luuNhanViec(token, maUV, f, mk) {
+  var nv = auth_(token), q = nvcQuyen_(nv);
+  if (!q.dien && !q.sua) throw new Error('Chỉ Trưởng bộ phận và Giám đốc được lập hồ sơ nhận việc.');
+  var r = rows_(SH.UV).find(function (x) { return String(x.MaUV) === String(maUV); });
+  if (!r || !uvXem_(nv, r)) throw new Error('Không tìm thấy hồ sơ ứng viên.');
+  f = f || {};
+  var ten = String(f.ten || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  if (ten.split(' ').length < 2) throw new Error('Nhập đủ họ và tên người lao động.');
+  var cccd = String(f.cccd || '').replace(/[^0-9]/g, '');
+  if (cccd.length < 9) throw new Error('Số căn cước chưa đúng.');
+  var ngay = function (v) { v = String(v || ''); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; };
+  if (!ngay(f.ngayVao)) throw new Error('Chưa chọn ngày vào làm.');
+  if (!String(f.chucVu || '').trim()) throw new Error('Chưa nhập vị trí công việc.');
+  var tt = (f.thoaThuan && f.thoaThuan.length) ? f.thoaThuan : [];
+  if (tt.length < NVC_THOATHUAN.length) throw new Error('Phải tích đủ tất cả các thỏa thuận trước khi lưu.');
+  checkPin_(nv, mk);
+  var cu = null;
+  try { cu = rows_(SH.NVC).find(function (x) { return String(x.MaUV) === String(maUV); }) || null; }
+  catch (e) { throw new Error('Chưa có bảng NhanViec trong Google Sheet. Báo HCNS tạo bảng rồi làm lại.'); }
+  if (cu && !q.sua) throw new Error('Hồ sơ này đã lưu rồi, chỉ Giám đốc mới sửa được. Cần đổi thì báo HCNS.');
+  var now = new Date(), tepId = cu ? String(cu.TepDinhKem || '') : '';
+  if (f.file && f.file.data) {
+    tepId = luuTep_('HOPDONG_FOLDER', 'HỆ THỐNG CHẤM CÔNG - HỒ SƠ NHẬN VIỆC', f.file, String(maUV) + ' - ' + ten + ' - cam ket').getId();
+  }
+  var d = {
+    MaUV: String(maUV), HoTen: ten, NgaySinh: ngay(f.ngaySinh), GioiTinh: String(f.gioiTinh || '').slice(0, 10),
+    SoCCCD: cccd, NgayCapCCCD: ngay(f.ngayCap), NoiCapCCCD: String(f.noiCap || '').slice(0, 120),
+    ThuongTru: String(f.thuongTru || '').slice(0, 200), NoiO: String(f.noiO || '').slice(0, 200),
+    SDT: sdtUV_(f.sdt), MailCaNhan: norm_(f.mail), HocVan: String(f.hocVan || '').slice(0, 80),
+    ChuyenMon: String(f.chuyenMon || '').slice(0, 120), MaSoThue: String(f.mst || '').replace(/[^0-9]/g, ''),
+    MaSoBHXH: String(f.bhxh || '').replace(/[^0-9]/g, ''), NguoiThan: String(f.nguoiThan || '').slice(0, 80),
+    SDTNguoiThan: sdtUV_(f.sdtThan), CongTy: String(f.cty || '').slice(0, 40), PhongBan: String(f.phong || '').slice(0, 60),
+    ChucVu: String(f.chucVu || '').slice(0, 80), NgayVaoLam: ngay(f.ngayVao), LoaiHD: String(f.loaiHD || '').slice(0, 60),
+    SoThangTV: String(f.soThangTV || '').slice(0, 10), LuongThoaThuan: String(f.luong || '').slice(0, 60),
+    GiayTo: JSON.stringify((f.giayTo || []).slice(0, 30)), ThoaThuan: JSON.stringify(tt.slice(0, 30)),
+    CamKet: String(f.camKet || '').slice(0, 3000), TepDinhKem: tepId, TrangThai: 'Đã chốt'
+  };
+  var h = header_(SH.NVC);
+  if (cu) {
+    d.NguoiSua = nv.HoTen; d.ThoiGianSua = now;
+    Object.keys(d).forEach(function (k) { if (h.indexOf(k) >= 0) setCell_(SH.NVC, cu._row, k, d[k]); });
+    log_(nv.Gmail, 'Sửa hồ sơ nhận việc', String(maUV) + ' ' + ten);
+  } else {
+    d.MaNVC = 'NVC' + Utilities.formatDate(now, TZ, 'yyMMddHHmmss');
+    d.NguoiLap = nv.HoTen; d.ThoiGianLap = now; d.NguoiSua = ''; d.ThoiGianSua = '';
+    sh_(SH.NVC).appendRow(h.map(function (k) { return d[k] === undefined ? '' : d[k]; }));
+    log_(nv.Gmail, 'Lập hồ sơ nhận việc', String(maUV) + ' ' + ten);
+  }
+  setCell_(SH.UV, r._row, 'TrangThai', 'Nhận việc');
+  setCell_(SH.UV, r._row, 'GhiChu', (String(r.GhiChu || '') + '\n' + Utilities.formatDate(now, TZ, 'dd/MM HH:mm') + ' ' + nv.HoTen + ': Nhận việc - đã lập hồ sơ nhận việc').trim());
+  return { ok: true, sua: !!cu };
 }
