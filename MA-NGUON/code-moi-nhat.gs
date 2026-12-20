@@ -4027,7 +4027,7 @@ var NVC_THOATHUAN = [
 
 function nvcQuyen_(nv) {
   var vt = String(nv.VaiTro || '').trim();
-  return { dien: vt === 'GD' || vt === 'TP', sua: vt === 'GD' };
+  return { dien: vt === 'GD' || vt === 'TP' || vt === 'HCNS', sua: vt === 'GD' };
 }
 
 function napNhanViec(token, maUV) {

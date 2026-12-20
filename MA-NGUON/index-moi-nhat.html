@@ -3828,10 +3828,10 @@ function tuChoi(ma){
    Trưởng bộ phận và Giám đốc được điền; chỉ Giám đốc sửa được sau khi đã lưu. */
 var NVC = null, NVC_MA = '', NVC_LOI = '';
 
-function nvcDuoc(){ return !!D && ['TP','GD'].indexOf(D.nv.vaiTro) >= 0; }
+function nvcDuoc(){ return !!D && ['TP','GD','HCNS'].indexOf(D.nv.vaiTro) >= 0; }
 
 function moNhanViec(ma){
-  if (!nvcDuoc()) { toast('Chỉ Trưởng bộ phận và Giám đốc mở được hồ sơ nhận việc.', true); return; }
+  if (!nvcDuoc()) { toast('Chỉ Hành chính nhân sự, Trưởng bộ phận và Giám đốc mở được hồ sơ nhận việc.', true); return; }
   dongNVC(); NVC_MA = ma; NVC = null; NVC_LOI = '';
   var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangNVC';
   w.innerHTML = '<div class="tsv-dau"><button class="small" onclick="dongNVC()">← Quay lại</button><b>Hồ sơ nhận việc</b></div><div class="tsv-than"><div class="tsv-cot"><div class="box muted">Đang mở hồ sơ…</div></div></div>';
