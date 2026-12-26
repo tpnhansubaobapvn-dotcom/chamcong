@@ -92,19 +92,23 @@ function nopUngVien(d) {
   if (d.web) return { ok: true };
   const ten = String(d.ten || '').trim().slice(0, 80), sdt = String(d.sdt || '').replace(/[^0-9+]/g, '').slice(0, 15), viTri = String(d.viTri || '').trim().slice(0, 120);
   if (!ten || sdt.length < 9 || !viTri) throw new Error('Thiếu họ tên, số điện thoại hoặc vị trí ứng tuyển.');
-  if (!d.cv || !d.cv.data) throw new Error('Vui lòng đính kèm CV.');
+  // 26/12/2026: ứng viên nộp được nhiều ảnh / nhiều tệp CV (anh Phát yêu cầu).
+  const tepDs = (Array.isArray(d.cvs) && d.cvs.length ? d.cvs : (d.cv ? [d.cv] : [])).slice(0, 6);
+  if (!tepDs.length || !tepDs[0] || !tepDs[0].data) throw new Error('Vui lòng đính kèm CV.');
   if (!d.camKet) throw new Error('Vui lòng xác nhận cam kết thông tin trung thực.');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const now = new Date();
     if (rows_(SH.UV).some(function (r) { return sdtUV_(r.SDT) === sdtUV_(sdt) && String(r.ViTri) === viTri && (now - new Date(r.ThoiGian)) < 30 * 864e5; })) throw new Error('Số điện thoại này đã nộp hồ sơ vị trí này trong 30 ngày qua. Công ty sẽ liên hệ bạn sớm.');
-    const f = luuTep_('UV_FOLDER', 'HỆ THỐNG CHẤM CÔNG - HỒ SƠ ỨNG VIÊN', d.cv, 'CV ' + ten + ' - ' + viTri);
+    const cvIds = tepDs.map(function (t, i) {
+      return luuTep_('UV_FOLDER', 'HỆ THỐNG CHẤM CÔNG - HỒ SƠ ỨNG VIÊN', t, 'CV ' + ten + ' - ' + viTri + (tepDs.length > 1 ? ' (' + (i + 1) + ')' : '')).getId();
+    });
     const ma = 'UV' + Utilities.formatDate(now, TZ, 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
     const sv = (Array.isArray(d.sv) ? d.sv : []).slice(0, 45).map(function (x) { return { id: String(x.id || '').slice(0, 12), h: String(x.h || '').slice(0, 1500), t: String(x.t || '').slice(0, 4000) }; });
     for (var gh = 4000; JSON.stringify(sv).length > 45000 && gh > 300; gh = Math.floor(gh * 0.8)) sv.forEach(function (x) { if (x.t.length > gh) x.t = x.t.slice(0, gh) + '…'; });
     themCot_(SH.UV, ['SoVan', 'DiemSV', 'NhanSV']);
     const cs = sv.length ? chamSoVan_(String(d.khoi), sv) : { diem: '', nhan: '' };
-    append_(SH.UV, { MaUV: ma, ThoiGian: now, ViTri: viTri, Khoi: KHOI_UV[String(d.khoi)] ? String(d.khoi) : '', HoTen: ten, SDT: "'" + sdt, NamSinh: String(d.namSinh || '').slice(0, 4), KhuVuc: String(d.khuVuc || '').slice(0, 120), KinhNghiem: String(d.kinhNghiem || '').slice(0, 2000), CVId: f.getId(), Nguon: String(d.nguon || '').slice(0, 200), TrangThai: 'Mới', GhiChu: '', SoVan: sv.length ? JSON.stringify(sv) : '', DiemSV: cs.diem ? "'" + cs.diem : '', NhanSV: cs.nhan });
+    append_(SH.UV, { MaUV: ma, ThoiGian: now, ViTri: viTri, Khoi: KHOI_UV[String(d.khoi)] ? String(d.khoi) : '', HoTen: ten, SDT: "'" + sdt, NamSinh: String(d.namSinh || '').slice(0, 4), KhuVuc: String(d.khuVuc || '').slice(0, 120), KinhNghiem: String(d.kinhNghiem || '').slice(0, 2000), CVId: cvIds.join(','), Nguon: String(d.nguon || '').slice(0, 200), TrangThai: 'Mới', GhiChu: '', SoVan: sv.length ? JSON.stringify(sv) : '', DiemSV: cs.diem ? "'" + cs.diem : '', NhanSV: cs.nhan });
     return { ok: true, ma: ma };
   } finally { lock.releaseLock(); }
 }
@@ -120,7 +124,7 @@ function dsUngVien(token) {
   let all = []; try { all = rows_(SH.UV); } catch (e) { return { ds: [] }; }
   const ds = all.filter(function (r) { return uvXem_(nv, r) && ['Không phù hợp', 'Nhận việc'].indexOf(String(r.TrangThai)) < 0; })
     .sort(function (a, b) { return new Date(b.ThoiGian) - new Date(a.ThoiGian); }).slice(0, 150)
-    .map(function (r) { return { ma: String(r.MaUV), khoi: String(r.Khoi || ''), tg: Utilities.formatDate(new Date(r.ThoiGian), TZ, 'dd/MM HH:mm'), viTri: String(r.ViTri), ten: String(r.HoTen), sdt: sdtUV_(r.SDT), namSinh: String(r.NamSinh || ''), khuVuc: String(r.KhuVuc || ''), kn: String(r.KinhNghiem || ''), nguon: String(r.Nguon || ''), trangThai: String(r.TrangThai || 'Mới'), ghiChu: String(r.GhiChu || ''), sv: (function () { try { return r.SoVan ? JSON.parse(r.SoVan) : []; } catch (e) { return []; } })(), diemSV: (r.DiemSV instanceof Date) ? (r.DiemSV.getDate() + '/' + (r.DiemSV.getMonth() + 1)) : String(r.DiemSV || ''), nhanSV: String(r.NhanSV || '') }; });
+    .map(function (r) { return { ma: String(r.MaUV), khoi: String(r.Khoi || ''), tg: Utilities.formatDate(new Date(r.ThoiGian), TZ, 'dd/MM HH:mm'), viTri: String(r.ViTri), ten: String(r.HoTen), sdt: sdtUV_(r.SDT), namSinh: String(r.NamSinh || ''), khuVuc: String(r.KhuVuc || ''), kn: String(r.KinhNghiem || ''), nguon: String(r.Nguon || ''), soCV: String(r.CVId || '').split(',').filter(function (s) { return String(s).trim(); }).length, trangThai: String(r.TrangThai || 'Mới'), ghiChu: String(r.GhiChu || ''), sv: (function () { try { return r.SoVan ? JSON.parse(r.SoVan) : []; } catch (e) { return []; } })(), diemSV: (r.DiemSV instanceof Date) ? (r.DiemSV.getDate() + '/' + (r.DiemSV.getMonth() + 1)) : String(r.DiemSV || ''), nhanSV: String(r.NhanSV || '') }; });
   return { ds: ds };
 }
 function capNhatUngVien(token, ma, tt, gc) {
@@ -137,12 +141,16 @@ function capNhatUngVien(token, ma, tt, gc) {
   log_(nv.Gmail, 'Cập nhật ứng viên', r.MaUV + ' ' + r.HoTen + ' → ' + tt);
   return { ok: true };
 }
-function xemCVUngVien(token, ma) {
+function xemCVUngVien(token, ma, i) {
   const nv = auth_(token);
   const r = rows_(SH.UV).find(function (x) { return String(x.MaUV) === String(ma); });
   if (!r || !uvXem_(nv, r) || !r.CVId) throw new Error('Không tìm thấy CV.');
-  const f = DriveApp.getFileById(String(r.CVId)), b = f.getBlob();
-  return { mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()), ten: f.getName() };
+  // 26/12/2026: một ứng viên có thể nộp nhiều tệp, CVId lưu các id cách nhau dấu phẩy.
+  const ids = String(r.CVId).split(',').map(function (s) { return String(s).trim(); }).filter(Boolean);
+  if (!ids.length) throw new Error('Không tìm thấy CV.');
+  let k = Math.floor(Number(i) || 0); if (!(k >= 0)) k = 0; if (k > ids.length - 1) k = ids.length - 1;
+  const f = DriveApp.getFileById(ids[k]), b = f.getBlob();
+  return { mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()), ten: f.getName(), so: ids.length, i: k };
 }
 
 function doPost(e) {

@@ -2799,12 +2799,14 @@ function vePDFCV(arr, k, duPhong){
     }).catch(function(){ hong = true; clearTimeout(het); duPhong(); });
   }, function(){ hong = true; clearTimeout(het); duPhong(); });
 }
-function xemCVUV(ma){
+function xemCVUV(ma, i){
   dongCV();
+  // 26/12/2026: ứng viên nộp được nhiều tệp, có thanh chọn Tệp 1, Tệp 2… (anh Phát yêu cầu).
+  var cvI = Math.floor(Number(i) || 0); if (!(cvI >= 0)) cvI = 0;
   var x = dsUV().filter(function(u){ return u.ma === ma; })[0];
   var w = document.createElement('div'); w.className = 'toantrang trang-sv'; w.id = 'trangCV';
   w.innerHTML = '<div class="tsv-dau" style="flex-wrap:wrap"><button class="small" onclick="dongCV()">← Quay lại</button><b style="flex:1;min-width:120px">CV' + (x ? ' · ' + esc(x.ten) : '') + '</b>' +
-    '<span id="cvNut" style="display:none;gap:6px;align-items:center"><button class="small" onclick="zoomCV(-0.25)" aria-label="Thu nhỏ">−</button><span id="cvZ" class="muted" style="min-width:44px;text-align:center">100%</span><button class="small" onclick="zoomCV(0.25)" aria-label="Phóng to">+</button><a id="cvTai" style="text-decoration:none;border:1.5px solid var(--line,#cfd5d8);border-radius:10px;padding:6px 12px;font-size:13px;color:inherit;background:var(--card)" download>Tải về</a></span></div>' +
+    '<span id="cvNut" style="display:none;gap:6px;align-items:center"><button class="small" onclick="zoomCV(-0.25)" aria-label="Thu nhỏ">−</button><span id="cvZ" class="muted" style="min-width:44px;text-align:center">100%</span><button class="small" onclick="zoomCV(0.25)" aria-label="Phóng to">+</button><a id="cvTai" style="text-decoration:none;border:1.5px solid var(--line,#cfd5d8);border-radius:10px;padding:6px 12px;font-size:13px;color:inherit;background:var(--card)" download>Tải về</a></span><span id="cvTep" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;width:100%;margin-top:4px"></span></div>' +
     '<div class="tsv-than" style="overflow:auto;padding-top:12px"><div id="cvKhung" data-z="1" style="width:100%;max-width:none;margin:0 auto"><div style="max-width:1100px;margin:0 auto" id="cvTrong"><p class="muted">Đang tải CV…</p></div></div></div>';
   document.body.appendChild(w);
   google.script.run.withSuccessHandler(function(r){
@@ -2814,13 +2816,19 @@ function xemCVUV(ma){
     var u = URL.createObjectURL(new Blob([arr], {type: r.mime})); w._u = u;
     var t = $('cvTrong'), nut = $('cvNut'), tai = $('cvTai');
     tai.href = u; tai.setAttribute('download', r.ten || 'cv'); nut.style.display = 'flex';
+    var soTep = Number(r.so) || 1, tepNay = Number(r.i) || 0, bangTep = $('cvTep');
+    if (bangTep && soTep > 1) {
+      var ht = '<span class="muted" style="font-size:13px">Ứng viên nộp ' + soTep + ' tệp:</span>';
+      for (var z = 0; z < soTep; z++) ht += '<button class="small"' + (z === tepNay ? ' style="font-weight:800;border-color:#D7262E;color:#D7262E"' : '') + ' onclick="xemCVUV(\'' + esc(ma) + '\',' + z + ')">Tệp ' + (z + 1) + '</button>';
+      bangTep.innerHTML = ht; bangTep.style.display = 'flex';
+    }
     var duPhong = function(){
       t.innerHTML = '<p><a class="main btn" style="display:block;padding:14px;border-radius:10px;text-decoration:none;text-align:center;background:#F2B705;color:#1F3A4D;font-weight:700;font-size:16px" href="' + u + '" target="_blank" rel="noopener">Mở CV (PDF) trong tab mới</a></p><p class="muted" style="font-size:13px;margin:6px 0 0">Xem xong đóng tab đó là về lại đúng trang này. Trên điện thoại: bấm <a class="link" href="' + u + '" download="' + esc(r.ten || 'cv.pdf') + '">Tải về</a> rồi mở tệp.</p><p class="muted">' + esc(r.ten) + '</p>';
     };
     if (r.mime.indexOf('image/') === 0) t.innerHTML = '<img src="' + u + '" alt="CV" style="width:100%;height:auto;display:block;border-radius:6px;background:#fff"><p class="muted" style="font-size:13px">' + esc(r.ten) + '</p>';
     else if (r.mime === 'application/pdf') { t.innerHTML = '<p class="muted">Đang mở PDF…</p>'; vePDFCV(arr.slice(0), t, duPhong); }
     else t.innerHTML = '<p><a class="link" href="' + u + '" download="' + esc(r.ten) + '">Tải CV về máy</a></p><p class="muted">' + esc(r.ten) + '</p>';
-  }).withFailureHandler(function(e){ dongCV(); toast((e && e.message) || String(e), true); }).xemCVUngVien(TK, ma);
+  }).withFailureHandler(function(e){ dongCV(); toast((e && e.message) || String(e), true); }).xemCVUngVien(TK, ma, cvI);
 }
 function xemTepVX(ma, i){
   moTrangTep('Tệp đính kèm');
