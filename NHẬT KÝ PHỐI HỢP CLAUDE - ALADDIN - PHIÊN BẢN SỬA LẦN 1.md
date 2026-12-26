@@ -47,6 +47,14 @@ Hai trợ lý cùng làm cho anh Phát: Claude (app chấm công trên Apps Scri
 - Aladdin khi sao chép sang web: bậc lương phải có ngày hiệu lực, bảng lương tháng cũ không bị đổi theo bậc mới.
 - Dữ liệu đã ghi: Nguyễn Thị Huệ Bac A.3 (BacCu B.4, BacMoiTu 2026-12); Đào Việt Hồng Bac B.4 (BacCu B.3, BacMoiTu 2026-12).
 
+## 26/12/2026 08:34 – Nộp CV nhiều tệp (bản triển khai Apps Script số 97)
+- Anh Phát yêu cầu: ứng viên nộp CV online chỉ gửi được 1 tấm hình, phải cho nạp nhiều hình, nhiều tệp.
+- Web tuyendung.capvina.vn (16 trang có form): ô CV thêm `multiple`, tối đa 6 tệp, mỗi tệp 5 MB, tổng 15 MB; chọn xong hiện tên các tệp đã chọn; gửi lên `cvs` là mảng, `cv` vẫn là tệp đầu để không vỡ bản cũ.
+- `nopUngVien` nhận `d.cvs`, lưu từng tệp vào Drive, cột `CVId` lưu các id cách nhau dấu phẩy. `xemCVUngVien(token, ma, i)` trả tệp thứ i kèm `so` (tổng số tệp). `dsUngVien` trả thêm `soCV`.
+- App: trang xem CV có thanh "Ứng viên nộp N tệp: Tệp 1, Tệp 2…", bấm để chuyển.
+- Lưu ý: dự án Apps Script đang chạy là bản code 86 + giao diện 110; bản code 87 trong kho (thêm tab NhanViec) vẫn chưa triển khai. Lần này chỉ vá đúng phần CV lên bản đang chạy, không dán đè cả tệp.
+- Aladdin khi sao chép sang web: hồ sơ ứng viên có thể có nhiều tệp CV, đọc `CVId` tách theo dấu phẩy.
+
 ## 08/12/2026 12:21 – Giao diện 110 (code vẫn 86, bản triển khai Apps Script số 96)
 - Anh Phát yêu cầu: bấm "Xem tệp" ở đâu cũng phải mở tràn màn hình, có nút Quay lại, đọc được chữ; nộp KPI đính kèm được tệp hoặc hình ảnh.
 - Thêm `moTrangTep`, `hienTrangTep`, `loiTrangTep`: trang toàn màn hình dùng chung (ảnh rộng tối đa 1100 px, nút phóng to, thu nhỏ, tải về; PDF vẽ từng trang bằng pdf.js; video phát tại chỗ; Word thì có nút tải về; phím Esc hoặc Quay lại để đóng, hộp thoại bên dưới giữ nguyên).
